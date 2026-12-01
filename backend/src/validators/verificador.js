@@ -1,9 +1,10 @@
 // Validación de lo que envía una persona al Verificador de Confianza: texto, enlaces, una nota de preocupación (máx. 200
-// palabras) y hasta 4 archivos (base64). Solo formatos SEGUROS: imágenes, PDF y texto plano; el código comprueba que el
+// palabras) y hasta 3 fotos, 3 PDF y 3 textos (base64). Solo formatos SEGUROS: imágenes, PDF y texto plano; el código comprueba que el
 // contenido real coincida con el tipo declarado (no se confía en el nombre ni en lo que dice el navegador).
 const MAX_TEXTO = 8000;
-const MAX_URLS = 5;
-const MAX_ARCHIVOS = 4;
+const MAX_URLS = 3;
+const MAX_POR_TIPO = 3; // fotos, PDF y textos: hasta 3 de cada uno
+const MAX_ARCHIVOS = MAX_POR_TIPO * 3;
 const MAX_PALABRAS_PREOCUPACION = 200;
 const MAX_BASE64_POR_ARCHIVO = 3_000_000; // ~2.2 MB reales
 const MAX_BASE64_TOTAL = 6_000_000; // el cuerpo de esta ruta admite 8 MB
@@ -51,6 +52,14 @@ function validateVerificar(body) {
   if (archivos != null && !Array.isArray(archivos)) errors.push('Los archivos no son válidos.');
   if (Array.isArray(archivos)) {
     if (archivos.length > MAX_ARCHIVOS) errors.push(`Máximo ${MAX_ARCHIVOS} archivos.`);
+    const cuenta = { foto: 0, pdf: 0, texto: 0 };
+    for (const a of archivos) {
+      const t = a && a.media_type;
+      if (t === 'application/pdf') cuenta.pdf++; else if (t === 'text/plain') cuenta.texto++; else cuenta.foto++;
+    }
+    if (cuenta.foto > MAX_POR_TIPO) errors.push(`Máximo ${MAX_POR_TIPO} fotos.`);
+    if (cuenta.pdf > MAX_POR_TIPO) errors.push(`Máximo ${MAX_POR_TIPO} PDF.`);
+    if (cuenta.texto > MAX_POR_TIPO) errors.push(`Máximo ${MAX_POR_TIPO} archivos de texto.`);
     let total = 0;
     for (const a of archivos) {
       const ok = a && TIPOS.includes(a.media_type) && typeof a.data === 'string' && a.data && a.data.length <= MAX_BASE64_POR_ARCHIVO && coincideConTipo(a.media_type, a.data);

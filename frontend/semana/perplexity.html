@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baloncesto</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    color: #fff;
+    background: #101c31;
+    font-family: system-ui, sans-serif;
+  }
+  main {
+    width: min(100%, 800px);
+    text-align: center;
+  }
+  h1 { margin: 0 0 12px; font-size: clamp(1.5rem, 5vw, 2.2rem); }
+  .marcador {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 3px solid #f3c47c;
+    border-radius: 12px;
+    background: #94c7dd;
+  }
+  .controles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  button {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 35px;
+    color: #19243a;
+    background: #ffb735;
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #b66c13;
+  }
+  button:hover:enabled { background: #ffca62; }
+  button:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #b66c13; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+  #mensaje { min-width: 180px; font-weight: 700; }
+  .ayuda { margin: 14px 0 0; color: #d8e5f2; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Baloncesto</h1>
+  <div class="marcador">
+    <span>Puntos: <strong id="puntos">0</strong></span>
+    <span>Intentos: <strong id="intentos">0</strong></span>
+  </div>
+  <canvas id="cancha" width="800" height="600" aria-label="Cancha de baloncesto con un aro que se mueve de lado a lado"></canvas>
+  <div class="controles">
+    <button id="tirar" type="button">Tirar</button>
+    <span id="mensaje" role="status" aria-live="polite">¡Elige el momento!</span>
+  </div>
+  <p class="ayuda">Pulsa «Tirar» cuando creas que el aro estará en el centro.</p>
+</main>
+
+<script>
+(() => {
+  const canvas = document.getElementById("cancha");
+  const ctx = canvas.getContext("2d");
+  const boton = document.getElementById("tirar");
+  const mensaje = document.getElementById("mensaje");
+  const puntosEl = document.getElementById("puntos");
+  const intentosEl = document.getElementById("intentos");
+
+  const gravedad = 9.8;
+  const alturaAro = 2.6;
+  const tiempoAro = 1.2;
+  const alturaInicial = 0.3;
+  const suelo = 510;
+  const profundidadPantalla = 225;
+  const escalaAltura = 45;
+
+  let puntos = 0;
+  let intentos = 0;
+  let tiempo = 0;
+  let anterior = 0;
+  let pelota = null;
+
+  function posicionAro() {
+    return 400 + 155 * Math.sin(tiempo * 1.35);
+  }
+
+  function tirar() {
+    if (pelota) return;
+    intentos++;
+    intentosEl.textContent = intentos;
+    mensaje.textContent = "¡En juego!";
+    boton.disabled = true;
+    pelota = {
+      x: 400,
+      z: 0,
+      altura: alturaInicial,
+      vx: 0,
+      vz: 1 / tiempoAro,
+      vy: (alturaAro - alturaInicial + gravedad * tiempoAro ** 2 / 2) / tiempoAro,
+      giro: 0,
+      resuelto: false,
+      rebotes: 0,
+      espera: 0
+    };
+  }
+
+  boton.addEventListener("click", tirar);
+
+  function actualizar(dt) {
+    tiempo += dt;
+    if (!pelota) return;
+
+    const p = pelota;
+    const alturaAnterior = p.altura;
+    p.vy -= gravedad * dt;
+    p.altura += p.vy * dt;
+    p.x += p.vx * dt;
+    p.z += p.vz * dt;
+    p.giro += dt * 3;
+
+    // Se comprueba el paso descendente por el plano del aro.
+    if (!p.resuelto && alturaAnterior >= alturaAro && p.altura < alturaAro) {
+      const fraccion = (alturaAnterior - alturaAro) / (alturaAnterior - p.altura);
+      const zCruce = p.z - p.vz * dt * (1 - fraccion);
+      const xCruce = p.x - p.vx * dt * (1 - fraccion);
+      const aroCruce = 400 + 155 * Math.sin((tiempo - dt * (1 - fraccion)) * 1.35);
+      const distancia = Math.abs(xCruce - aroCruce);
+
+      p.resuelto = true;
+      if (Math.abs(zCruce - 1) < 0.12 && distancia < 32) {
+        puntos++;
+        puntosEl.textContent = puntos;
+        mensaje.textContent = "¡Canasta!";
+      } else {
+        mensaje.textContent = "Fallaste";
+        // Si toca el borde, la pelota rebota hacia un lado.
+        if (Math.abs(zCruce - 1) < 0.12 && distancia < 58) {
+          p.vx = (xCruce < aroCruce ? -1 : 1) * 85;
+          p.vy = 1.8;
+          p.vz *= 0.45;
+        }
+      }
+    }
+
+    if (p.altura <= alturaInicial) {
+      p.altura = alturaInicial;
+      if (Math.abs(p.vy) > 0.8 && p.rebotes < 3) {
+        p.vy = -p.vy * 0.38;
+        p.vx *= 0.65;
+        p.vz *= 0.55;
+        p.rebotes++;
+      } else {
+        p.vy = 0;
+        p.vx = 0;
+        p.vz = 0;
+        p.espera += dt;
+        if (!p.resuelto) {
+          p.resuelto = true;
+          mensaje.textContent = "Fallaste";
+        }
+        if (p.espera > 0.8) {
+          pelota = null;
+          boton.disabled = false;
+        }
+      }
+    }
+  }
+
+  function dibujarFondo() {
+    const cielo = ctx.createLinearGradient(0, 0, 0, 400);
+    cielo.addColorStop(0, "#76b4d4");
+    cielo.addColorStop(1, "#d7ebed");
+    ctx.fillStyle = cielo;
+    ctx.fillRect(0, 0, 800, 600);
+
+    ctx.fillStyle = "#688d83";
+    ctx.fillRect(0, 305, 800, 30);
+    ctx.fillStyle = "#ba7543";
+    ctx.beginPath();
+    ctx.moveTo(0, 335);
+    ctx.lineTo(800, 335);
+    ctx.lineTo(800, 600);
+    ctx.lineTo(0, 600);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 238, 205, .55)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(215, 335);
+    ctx.lineTo(0, 600);
+    ctx.moveTo(585, 335);
+    ctx.lineTo(800, 600);
+    ctx.moveTo(0, 570);
+    ctx.lineTo(800, 570);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(400, 475, 170, 55, 0, 0, Math.PI);
+    ctx.stroke();
+  }
+
+  function tableroYRed(x) {
+    const y = suelo - profundidadPantalla - alturaAro * escalaAltura;
+
+    ctx.fillStyle = "#4a5965";
+    ctx.fillRect(x - 7, 18, 14, 45);
+    ctx.fillStyle = "#e9f3f5";
+    ctx.strokeStyle = "#445967";
+    ctx.lineWidth = 5;
+    ctx.fillRect(x - 83, 53, 166, 100);
+    ctx.strokeRect(x - 83, 53, 166, 100);
+    ctx.strokeStyle = "#d85a37";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(x - 32, 91, 64, 49);
+
+    // Red situada detrás de la pelota.
+    ctx.strokeStyle = "rgba(255,255,255,.9)";
+    ctx.lineWidth = 2;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x + i * 12, y + 3);
+      ctx.lineTo(x + i * 7, y + 53);
+      ctx.stroke();
+    }
+    for (let j = 1; j <= 3; j++) {
+      const anchura = 43 - j * 6;
+      ctx.beginPath();
+      ctx.ellipse(x, y + j * 14, anchura, 5, 0, 0, Math.PI);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#a63822";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 45, 10, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function dibujarPelota(p) {
+    const z = Math.max(0, p.z);
+    const radio = 25 / (1 + z * 0.8);
+    const y = suelo - z * profundidadPantalla - p.altura * escalaAltura;
+
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = "#472d21";
+    ctx.beginPath();
+    ctx.ellipse(p.x, suelo - z * profundidadPantalla + 12, radio * 1.1, radio * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(p.x, y);
+    ctx.rotate(p.giro);
+    const color = ctx.createRadialGradient(-radio * .35, -radio * .4, 1, 0, 0, radio);
+    color.addColorStop(0, "#ffb43e");
+    color.addColorStop(1, "#d75b0d");
+    ctx.fillStyle = color;
+    ctx.strokeStyle = "#29201b";
+    ctx.lineWidth = Math.max(1.5, radio * .075);
+    ctx.beginPath();
+    ctx.arc(0, 0, radio, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(-radio, 0);
+    ctx.lineTo(radio, 0);
+    ctx.moveTo(0, -radio);
+    ctx.lineTo(0, radio);
+    ctx.moveTo(-radio * .8, -radio * .8);
+    ctx.bezierCurveTo(radio * .1, -radio * .55, radio * .1, radio * .55, -radio * .8, radio * .8);
+    ctx.moveTo(radio * .8, -radio * .8);
+    ctx.bezierCurveTo(-radio * .1, -radio * .55, -radio * .1, radio * .55, radio * .8, radio * .8);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function frenteAro(x) {
+    const y = suelo - profundidadPantalla - alturaAro * escalaAltura;
+    ctx.strokeStyle = "#e85b32";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.ellipse(x, y, 45, 10, 0, 0, Math.PI);
+    ctx.stroke();
+    ctx.lineCap = "butt";
+  }
+
+  function dibujar() {
+    dibujarFondo();
+    const xAro = posicionAro();
+    tableroYRed(xAro);
+    dibujarPelota(pelota || { x: 400, z: 0, altura: alturaInicial, giro: 0 });
+    frenteAro(xAro);
+  }
+
+  function animar(marca) {
+    if (!anterior) anterior = marca;
+    let transcurrido = Math.min((marca - anterior) / 1000, 0.05);
+    anterior = marca;
+    while (transcurrido > 0) {
+      const paso = Math.min(transcurrido, 1 / 120);
+      actualizar(paso);
+      transcurrido -= paso;
+    }
+    dibujar();
+    requestAnimationFrame(animar);
+  }
+
+  requestAnimationFrame(animar);
+})();
+</script>
+</body>
+</html>

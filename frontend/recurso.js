@@ -78,9 +78,14 @@
       ? '<p class="idioma-aviso">Este contenido todavía no está traducido al inglés — se muestra en español.</p>'
       : '';
 
+    // Accesibilidad: los videos de YouTube arrancan con los subtitulos puestos, en el idioma de quien lee.
+    function urlConSubtitulos(u) {
+      if (!/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\//.test(u) || u.indexOf('?') !== -1) return u;
+      return u + '?cc_load_policy=1&hl=' + (window.SQPR_LANG === 'en' ? 'en' : 'es') + '&cc_lang_pref=' + (window.SQPR_LANG === 'en' ? 'en' : 'es');
+    }
     const media = item.tipo_formato === 'video' && item.url_media
       ? '<figure class="article-figure"><div class="video-embed">'
-        + '<iframe src="' + S.escapeHtml(item.url_media) + '" title="' + S.escapeHtml(item.titulo) + '"'
+        + '<iframe src="' + S.escapeHtml(urlConSubtitulos(item.url_media)) + '" title="' + S.escapeHtml(item.titulo) + '"'
         + ' allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'
         + (item.portada_alt ? '<figcaption>' + S.escapeHtml(item.portada_alt) + '</figcaption>' : '') + '</figure>'
       : (item.url_portada
@@ -91,11 +96,36 @@
     // y agrega el reproductor de ancho completo aparte, en vez de forzarlo
     // dentro de la caja 16:9 de .video-embed (pensada para iframes de video).
     const audioEmbed = item.tipo_formato === 'audio' && item.url_media
-      ? '<div class="audio-embed"><audio controls src="' + S.escapeHtml(item.url_media) + '"></audio></div>'
+      ? '<div class="audio-embed"><audio controls src="' + S.escapeHtml(item.url_media) + '">'
+        + (item.subtitulos_url ? '<track kind="captions" srclang="' + (item.idioma_original === 'en' ? 'en' : 'es') + '" label="' + (item.idioma_original === 'en' ? 'English' : 'Español') + '" src="' + S.escapeHtml(item.subtitulos_url) + '" default>' : '')
+        + '</audio></div>'
       : '';
 
+    // Texto equivalente del video o audio (WCAG 1.2.1-1.2.3): transcripcion desplegable, o un aviso honesto si todavia no existe.
+    const esMedia = (item.tipo_formato === 'video' || item.tipo_formato === 'audio') && item.url_media;
+    const transcripcion = esMedia && item.transcripcion
+      ? '<details class="transcripcion"><summary>Transcripción de este ' + (item.tipo_formato === 'audio' ? 'audio' : 'video') + '</summary><div class="transcripcion-texto">'
+        + item.transcripcion.split(/\n{2,}/).map((p) => '<p>' + S.escapeHtml(p.trim()).replace(/\n/g, '<br>') + '</p>').join('') + '</div></details>'
+      : (esMedia ? '<p class="transcripcion-aviso">La transcripción escrita de este ' + (item.tipo_formato === 'audio' ? 'audio' : 'video') + ' está en preparación. Si la necesitas ya, escríbenos a <a href="mailto:contacto@sabiasquepr.com">contacto@sabiasquepr.com</a> y la priorizamos.</p>' : '');
+
+    // Gráficas interactivas (2026-11-25): un párrafo «[[grafica {…json…}]]» se dibuja con grafica.js (sin librerías).
+    const graficas = [];
     const cuerpoTexto = item.cuerpo
-      ? S.sanitizeHtml(item.cuerpo).split(/\n{2,}/).map((p) => '<p>' + p + '</p>').join('')
+      ? item.cuerpo.split(/\n{2,}/).map(function (raw) {
+        const t = raw.trim();
+        const g = t.match(/^\[\[grafica\s+([\s\S]+)\]\]$/);
+        if (g) {
+          try { const spec = JSON.parse(g[1]); if (spec && Array.isArray(spec.series)) { graficas.push(spec); return '<div class="grafica-slot" data-i="' + (graficas.length - 1) + '"></div>'; } } catch (e) { /* bloque mal formado: se omite */ }
+          return '';
+        }
+        const p = S.sanitizeHtml(raw);
+        // Ensayos (2026-11-24): «## Subtítulo» = encabezado; bloque de líneas «- …» = lista (p. ej. Fuentes). Lo demás, párrafo.
+        const tt = p.trim();
+        if (/^## /.test(tt)) return '<h2 class="article-h2">' + tt.slice(3) + '</h2>';
+        const lineas = tt.split(/\n/);
+        if (lineas.every(function (l) { return /^- /.test(l.trim()); })) return '<ul class="article-lista">' + lineas.map(function (l) { return '<li>' + l.trim().slice(2) + '</li>'; }).join('') + '</ul>';
+        return '<p>' + p + '</p>';
+      }).join('')
       : '<p>' + S.escapeHtml(item.subtitulo_resumen) + '</p>';
 
     // Muro de pago: el backend ya trunco cuerpo/anulo url_media si
@@ -142,15 +172,23 @@
       + avisoIdioma
       + media
       + audioEmbed
+      + transcripcion
       + cuerpo
       + fuente
       + S.otrasFuentesHtml(item.fuentes)
       + cita;
 
+    Array.prototype.forEach.call(root.querySelectorAll('.grafica-slot'), function (slot) {
+      const spec = graficas[Number(slot.getAttribute('data-i'))];
+      if (spec && window.SQPR_GRAFICA) slot.replaceWith(window.SQPR_GRAFICA.render(spec));
+    });
+
     root.insertAdjacentHTML('afterend', '<div id="recurso-comentarios"></div>');
 
     updateMeta(item);
     document.title = item.titulo + ' — ' + SITE_NAME;
+    const h1Provisional = document.getElementById('titulo-pagina');   // el título real del recurso pasa a ser el único h1
+    if (h1Provisional && h1Provisional.parentNode) h1Provisional.parentNode.remove();
     window.SQPR.initComentarios?.({ tipo: 'contenido', itemId: item.id, containerId: 'recurso-comentarios' });
   }
 

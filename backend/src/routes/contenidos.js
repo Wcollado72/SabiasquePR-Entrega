@@ -55,6 +55,8 @@ function toRow(id, body, existing = {}) {
     body.fijada ?? existing.fijada ?? false,
     body.verificada ?? existing.verificada ?? false,
     body.sensible ?? existing.sensible ?? false,
+    body.transcripcion !== undefined ? body.transcripcion : (existing.transcripcion ?? null),
+    body.subtitulosUrl !== undefined ? body.subtitulosUrl : (existing.subtitulos_url ?? null),
   ];
 }
 
@@ -84,7 +86,7 @@ function aplicarMuroDePago(contenido, user) {
   if (!requierePremium || tieneAcceso) {
     return { ...contenido, bloqueado: false };
   }
-  return { ...contenido, cuerpo: truncarCuerpo(contenido.cuerpo), url_media: null, bloqueado: true };
+  return { ...contenido, cuerpo: truncarCuerpo(contenido.cuerpo), url_media: null, transcripcion: null, subtitulos_url: null, bloqueado: true };
 }
 
 // Guarda un contenido. Si se marca como destacado, limpia el anterior de la
@@ -152,7 +154,7 @@ router.get('/:id', tryAuth, async (req, res) => {
   } catch (err) { enviarError500(res, err); }
 });
 
-// Crea un contenido a partir de un cuerpo ya recibido. Lo usan POST /api/contenidos (admin con MFA).
+// Crea un contenido a partir de un cuerpo ya recibido. Lo usan POST /api/contenidos (admin con MFA) y POST /api/fob/borradores (el panel externo, solo borradores).
 // Devuelve { status, json } para que cada ruta lo responda igual; los errores inesperados se lanzan.
 async function crearContenido(body) {
   const errors = validateContenido(body);
@@ -176,8 +178,8 @@ async function crearContenido(body) {
          fecha_publicacion, destacado, subformato, divulgacion_ia, cita_estilo, cita_autor,
          cita_anio, cita_titulo_original, cita_fecha_acceso, cita_sin_fuente_externa,
          subseccion, es_premium, enfoque, idioma_original, ia_herramientas, publicado, fuentes,
-         ultima_hora, actualizada, fijada, verificada, sensible
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29::text[],$30,$31::jsonb,$32,$33,$34,$35,$36)
+         ultima_hora, actualizada, fijada, verificada, sensible, transcripcion, subtitulos_url
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29::text[],$30,$31::jsonb,$32,$33,$34,$35,$36,$37,$38)
        RETURNING *`
   );
   return { status: 201, json: { ok: true, contenido: rows[0] } };
@@ -216,7 +218,7 @@ router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
          url_portada=$13, portada_alt=$14, fecha_publicacion=$15, destacado=$16, subformato=$17,
          divulgacion_ia=$18, cita_estilo=$19, cita_autor=$20, cita_anio=$21, cita_titulo_original=$22,
          cita_fecha_acceso=$23, cita_sin_fuente_externa=$24, subseccion=$25, es_premium=$26, enfoque=$27, idioma_original=$28, ia_herramientas=$29::text[], publicado=$30, fuentes=$31::jsonb,
-         ultima_hora=$32, actualizada=$33, fijada=$34, verificada=$35, sensible=$36
+         ultima_hora=$32, actualizada=$33, fijada=$34, verificada=$35, sensible=$36, transcripcion=$37, subtitulos_url=$38
        WHERE id=$1 RETURNING *`
     );
     res.json({ ok: true, contenido: rows[0] });

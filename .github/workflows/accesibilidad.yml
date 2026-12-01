@@ -1,0 +1,29 @@
+# Vigilancia de accesibilidad: revisa las páginas con axe-core (reglas WCAG 2.x A/AA y buenas prácticas).
+# Si un cambio empeora la accesibilidad, la revisión falla.
+name: Accesibilidad
+on:
+  pull_request:
+    paths: ['frontend/**', 'tools/a11y/**']
+  push:
+    branches: [main]
+    paths: ['frontend/**', 'tools/a11y/**']
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/a11y/package-lock.json
+      - run: node build.js
+        working-directory: frontend
+      - run: npm ci
+        working-directory: tools/a11y
+      - run: npx playwright install --with-deps chromium
+        working-directory: tools/a11y
+      - run: node auditar.js
+        working-directory: tools/a11y
+      - run: node probar-recurso.js
+        working-directory: tools/a11y

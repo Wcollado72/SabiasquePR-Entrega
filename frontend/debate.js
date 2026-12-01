@@ -223,8 +223,16 @@
     });
   }
 
+  // Imagen grande de cada sección 18+: solo se ve después de confirmar la edad (2026-11-25, William).  
+  const IMAGEN_SECCION_18 = {
+    'corrupcion-humana': { src: 'images/rh-corrupcion-policia.webp', alt: 'Ilustración oscura de la corrupción: un político obeso firma una orden sobre una montaña de dinero manchado de petróleo mientras policías antimotines golpean a manifestantes desarmados, jueces con los ojos vendados con billetes, un hospital abandonado y ciudadanos encadenados bajo un cielo rojo' },
+    'ilogica-humana': { src: 'images/rh-ilogica-sociedad.webp', alt: 'Ilustración oscura de una sociedad enferma: un payaso gigante en un trono de fusiles, dinero y pantallas rotas adorado por una multitud arrodillada, gente absorta en sus celulares sobre un mar de basura y peces muertos, dos personas peleando por pan junto a un contenedor lleno, un río negro con personas en máscaras de gas y relojes derretidos bajo un cielo rojo' },
+  };
+
   async function renderDebate(root, subseccion) {
+    const img18 = IMAGEN_SECCION_18[subseccion];
     root.innerHTML = `
+      ${img18 ? `<figure class="debate-hero"><img src="${img18.src}" alt="${img18.alt}" loading="lazy"></figure>` : ''}
       <div id="debate-form-box"></div>
       <p class="home-hint" id="debate-hint" aria-live="polite"></p>
       <div id="debate-list"></div>`;

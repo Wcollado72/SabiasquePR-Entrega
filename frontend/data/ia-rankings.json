@@ -1,0 +1,91 @@
+{
+  "actualizado": "2026-11-22",
+  "fuente": "Auditoría semanal de The Oracle (F.O.B. PR)",
+  "semanal": [
+    {
+      "ia": "claude",
+      "nombre": "Claude",
+      "empresa": "Anthropic",
+      "puntaje": 98.0,
+      "cambio": 6.0,
+      "destaca": [
+        "Redacción y estilo",
+        "Rapidez de respuesta",
+        "Programación"
+      ],
+      "flojea": []
+    },
+    {
+      "ia": "chatgpt",
+      "nombre": "ChatGPT",
+      "empresa": "OpenAI",
+      "puntaje": 97.5,
+      "cambio": -0.2,
+      "destaca": [
+        "Creación de imágenes",
+        "Investigación con fuentes",
+        "Confiabilidad (cumple lo pedido, sin inventar)"
+      ],
+      "flojea": []
+    },
+    {
+      "ia": "gemini",
+      "nombre": "Gemini",
+      "empresa": "Google",
+      "puntaje": 88.4,
+      "cambio": -0.6,
+      "destaca": [
+        "Ortografía y gramática en español"
+      ],
+      "flojea": [
+        "Programación"
+      ]
+    },
+    {
+      "ia": "perplexity",
+      "nombre": "Perplexity",
+      "empresa": "Perplexity AI",
+      "puntaje": 78.0,
+      "cambio": 18.0,
+      "destaca": [],
+      "flojea": [
+        "Investigación con fuentes"
+      ]
+    }
+  ],
+  "prompts": {
+    "fecha": "2026-11-16",
+    "ganador_claro": false,
+    "nota": "Todavía no hay diferencia clara: se necesitan más corridas o más encargos",
+    "orden": [
+      {
+        "ia": "chatgpt",
+        "nombre": "ChatGPT",
+        "puntaje": 82.1,
+        "intervalo": 3.6,
+        "n": 24
+      },
+      {
+        "ia": "claude",
+        "nombre": "Claude",
+        "puntaje": 80.6,
+        "intervalo": 5.8,
+        "n": 24
+      },
+      {
+        "ia": "perplexity",
+        "nombre": "Perplexity",
+        "puntaje": 79.7,
+        "intervalo": 3.1,
+        "n": 24
+      },
+      {
+        "ia": "gemini",
+        "nombre": "Gemini",
+        "puntaje": 75.3,
+        "intervalo": 1.9,
+        "n": 24
+      }
+    ]
+  }
+}

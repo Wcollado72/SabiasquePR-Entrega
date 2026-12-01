@@ -155,6 +155,8 @@ CREATE TABLE IF NOT EXISTS contenidos (
   subtitulo_resumen text NOT NULL,                       -- dek: 2-3 oraciones, redacción propia
   cuerpo            text,                                -- opcional: texto largo propio (ensayo/lectura_corta)
   autor             text,
+  transcripcion     text,                                -- transcripcion escrita del video/audio (accesibilidad)
+  subtitulos_url    text,                                -- archivo de subtitulos .vtt del audio/video propio (accesibilidad)
   url_media         text,                                -- video embebible (NULL si no aplica)
   fuente_url        text,                                -- enlace a la fuente/medio original
   fuente_texto      text,                                -- nombre visible de esa fuente
@@ -204,14 +206,14 @@ ALTER TABLE noticias DROP CONSTRAINT IF EXISTS noticias_categoria_check;
 ALTER TABLE noticias ADD CONSTRAINT noticias_categoria_check
   CHECK (categoria IN (
     'general', 'internacionales', 'crimen', 'salud', 'deportes', 'finanzas',
-    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia'
+    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia', 'servicios_publicos'
   ));
 
 ALTER TABLE contenidos DROP CONSTRAINT IF EXISTS contenidos_categoria_check;
 ALTER TABLE contenidos ADD CONSTRAINT contenidos_categoria_check
   CHECK (categoria IN (
     'general', 'internacionales', 'crimen', 'salud', 'deportes', 'finanzas',
-    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia',
+    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia', 'servicios_publicos',
     -- Especificas de Educacion (seccion='educacion') -- no se agregan al
     -- filtro de Noticias, solo quedan disponibles como valor/etiqueta.
     'leyes-educativas', 'estudiantes-sobresalientes', 'sistemas-mundiales', 'programas-educativos'
@@ -232,7 +234,8 @@ ALTER TABLE contenidos DROP CONSTRAINT IF EXISTS contenidos_subformato_check;
 ALTER TABLE contenidos ADD CONSTRAINT contenidos_subformato_check
   CHECK (subformato IS NULL OR subformato IN (
     'podcast', 'entrevista', 'galeria', 'opinion', 'reportaje',
-    'cronica', 'guia', 'infografia', 'tutorial', 'documental', 'columna'
+    'cronica', 'guia', 'infografia', 'tutorial', 'documental', 'columna',
+    'explicador', 'chequeo', 'datos_interactivos', 'boletin', 'serie', 'linea_de_tiempo', 'resena'
   ));
 
 -- Divulgación de uso de IA: política editorial voluntaria (no hay
@@ -535,14 +538,14 @@ ALTER TABLE noticias DROP CONSTRAINT IF EXISTS noticias_categoria_check;
 ALTER TABLE noticias ADD CONSTRAINT noticias_categoria_check
   CHECK (categoria IN (
     'internacionales', 'crimen', 'salud', 'deportes', 'finanzas',
-    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia'
+    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia', 'servicios_publicos'
   ));
 
 ALTER TABLE contenidos DROP CONSTRAINT IF EXISTS contenidos_categoria_check;
 ALTER TABLE contenidos ADD CONSTRAINT contenidos_categoria_check
   CHECK (categoria IN (
     'internacionales', 'crimen', 'salud', 'deportes', 'finanzas',
-    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia',
+    'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia', 'servicios_publicos',
     'leyes-educativas', 'estudiantes-sobresalientes', 'sistemas-mundiales', 'programas-educativos'
   ));
 

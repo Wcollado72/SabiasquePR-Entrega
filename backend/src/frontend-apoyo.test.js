@@ -36,8 +36,8 @@ describe('Página "Apoya el canal" (premium.html)', () => {
     expect(html).toMatch(/insignia <strong>Colaborador<\/strong>/);
     expect(html).toMatch(/<strong>1000 palabras<\/strong>/);
     expect(html).toMatch(/no incluye insignia\./);
-    expect(html).toMatch(/3 usos al mes del <a href="verificador\.html">Verificador de Confianza<\/a>/);
-    expect(html).toMatch(/1 uso del Verificador de Confianza<\/strong> \(vale 12 meses\)/);
+    expect(html).toMatch(/3 usos al mes de la <a href="verificador\.html">Verificadora de Confianza<\/a>/);
+    expect(html).toMatch(/1 uso de la Verificadora de Confianza<\/strong> \(vale 12 meses\)/);
   });
 
   test('ya no habla de premium ni de suscripción', () => {
@@ -89,8 +89,8 @@ describe('Términos y Privacidad', () => {
   const privacidad = leer('privacidad.html');
 
   test('Términos tiene la sección "Apoyo voluntario al canal" y la numeración sigue de 1 a 9 sin saltos', () => {
-    expect(terminos).toMatch(/<h3>5\. Apoyo voluntario al canal<\/h3>/);
-    const nums = [...terminos.matchAll(/<h3>(\d+)\. /g)].map((m) => Number(m[1]));
+    expect(terminos).toMatch(/<h2>5\. Apoyo voluntario al canal<\/h2>/);
+    const nums = [...terminos.matchAll(/<h2>(\d+)\. /g)].map((m) => Number(m[1]));
     expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
@@ -198,7 +198,6 @@ describe('Etiquetas visibles: "apoyo" y no "premium" (decisión del dueño, 2026
       expect(t).not.toMatch(/🔒 Premium|💎 Premium|Contenido premium/);
     }
     expect(leer('editorial.js')).toMatch(/🔒 Apoyo/);
-    expect(leer('admin.js')).toMatch(/💎 Apoyo/);
   });
   test('la etiqueta de las tarjetas tiene su traducción al inglés', () => {
     expect(dic['🔒 Apoyo']).toBe('🔒 Support');

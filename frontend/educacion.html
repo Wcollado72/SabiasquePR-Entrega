@@ -22,8 +22,9 @@
   <link rel="preconnect" href="https://www.googletagmanager.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('sqpr-theme')==='dark'?'dark':'light'}catch(e){}</script>
+  <script src="accesibilidad.js"></script>
   <script>try{if(localStorage.getItem('sqpr-lang')==='en'&&!/(^|\/)admin(\.html)?$/.test(location.pathname))document.documentElement.classList.add('i18n-pending')}catch(e){}</script>
   <link rel="alternate" type="application/rss+xml" title="Sabías que PR — Noticias" href="https://sabiasquepr.com/rss.xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -31,7 +32,7 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=ba7617ae">
+  <link rel="stylesheet" href="styles.css?v=b2396900">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Sabías que PR — Educación","description":"Noticias, videos, ensayos y programas sobre educación — leyes, estudiantes sobresalientes, sistemas educativos del mundo y el foro de discusión de la sección.","url":"https://sabiasquepr.com/educacion.html","publisher":{"@type":"Organization","name":"Sabías que PR","url":"https://sabiasquepr.com","logo":{"@type":"ImageObject","url":"https://sabiasquepr.com/images/Coqui.webp"}}}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5YQT158RHH"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5YQT158RHH');</script>
@@ -39,9 +40,10 @@
 <body>
   <a href="#main-content" class="skip-nav">Saltar al contenido principal</a>
 
-    <header class="site-header" id="arriba">
+    <div id="arriba"></div>
+    <header class="site-header">
       <div class="site-header-inner">
-        <a class="brand" href="index.html" aria-label="Sabías que PR — Inicio">
+        <a class="brand" href="index.html" aria-label="Sabías que PR BETA — Inicio">
           <img class="brand-mark" src="images/Coqui-sm.webp" alt="" width="32" height="32">
           <span class="brand-name">Sabías que PR</span>
           <span class="beta-badge" title="El sitio sigue en desarrollo activo">BETA</span>
@@ -56,14 +58,14 @@
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
             <li><a href="contacto.html">Quiénes somos</a></li>
             <li><a href="premium.html" class="nav-premium">Apoya el canal</a></li>
           </ul>
         </nav>
         <div class="header-controls">
-          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Cambiar idioma" title="Español / English" aria-pressed="false">
+          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="ES / EN: cambiar idioma" title="Español / English" aria-pressed="false">
             <span data-l="es" class="active">ES</span><span class="lang-sep" aria-hidden="true">/</span><span data-l="en">EN</span>
           </button>
           <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar a modo oscuro">
@@ -73,7 +75,7 @@
             </span>
             <span class="theme-label">Oscuro</span>
           </button>
-          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito" title="Ver carrito de compras">
+          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito, 0 artículos" title="Ver carrito de compras">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
             <span class="cart-count" id="cart-count">0</span>
           </button>
@@ -86,30 +88,31 @@
 
     <div class="page">
 
-    <section class="hero">
+    <section class="hero hero-noticias" aria-labelledby="titulo-pagina">
       <div class="hero-content">
         
-        <h1>Educación</h1>
-        <p>Noticias, leyes, estudiantes sobresalientes y sistemas educativos del mundo — todo lo que ayuda y lo que afecta a la educación.</p>
-        <div class="hero-buttons"></div>
+        <div class="hero-fila"><h1 id="titulo-pagina">Educación</h1><div class="region-bloque"><nav class="noticias-regiones" id="edu-enfoque-filter" data-filter-param="enfoque" data-local data-sin-reinicio aria-label="Filtrar por región">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="bd-puerto-rico" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="220" height="84" fill="#fff"/><rect width="220" height="16.8" fill="#ED0000"/><rect y="33.6" width="220" height="16.8" fill="#ED0000"/><rect y="67.2" width="220" height="16.8" fill="#ED0000"/><polygon points="0,0 96,42 0,84" fill="#0050F0"/><polygon points="32.0,25.0 35.8,36.7 48.2,36.7 38.2,44.0 42.0,55.8 32.0,48.5 22.0,55.8 25.8,44.0 15.8,36.7 28.2,36.7" fill="#fff"/></symbol>
+<symbol id="bd-estados-unidos" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="220" height="84" fill="#fff"/><rect y="0.0" width="220" height="6.46" fill="#B22234"/><rect y="12.9" width="220" height="6.46" fill="#B22234"/><rect y="25.8" width="220" height="6.46" fill="#B22234"/><rect y="38.8" width="220" height="6.46" fill="#B22234"/><rect y="51.7" width="220" height="6.46" fill="#B22234"/><rect y="64.6" width="220" height="6.46" fill="#B22234"/><rect y="77.5" width="220" height="6.46" fill="#B22234"/><rect width="118" height="45.2" fill="#3C3B6E"/><polygon points="14.0,1.8 14.9,4.7 18.0,4.7 15.5,6.5 16.5,9.4 14.0,7.6 11.5,9.4 12.5,6.5 10.0,4.7 13.1,4.7" fill="#fff"/><polygon points="32.0,1.8 32.9,4.7 36.0,4.7 33.5,6.5 34.5,9.4 32.0,7.6 29.5,9.4 30.5,6.5 28.0,4.7 31.1,4.7" fill="#fff"/><polygon points="50.0,1.8 50.9,4.7 54.0,4.7 51.5,6.5 52.5,9.4 50.0,7.6 47.5,9.4 48.5,6.5 46.0,4.7 49.1,4.7" fill="#fff"/><polygon points="68.0,1.8 68.9,4.7 72.0,4.7 69.5,6.5 70.5,9.4 68.0,7.6 65.5,9.4 66.5,6.5 64.0,4.7 67.1,4.7" fill="#fff"/><polygon points="86.0,1.8 86.9,4.7 90.0,4.7 87.5,6.5 88.5,9.4 86.0,7.6 83.5,9.4 84.5,6.5 82.0,4.7 85.1,4.7" fill="#fff"/><polygon points="104.0,1.8 104.9,4.7 108.0,4.7 105.5,6.5 106.5,9.4 104.0,7.6 101.5,9.4 102.5,6.5 100.0,4.7 103.1,4.7" fill="#fff"/><polygon points="23.0,10.8 23.9,13.7 27.0,13.7 24.5,15.5 25.5,18.4 23.0,16.6 20.5,18.4 21.5,15.5 19.0,13.7 22.1,13.7" fill="#fff"/><polygon points="41.0,10.8 41.9,13.7 45.0,13.7 42.5,15.5 43.5,18.4 41.0,16.6 38.5,18.4 39.5,15.5 37.0,13.7 40.1,13.7" fill="#fff"/><polygon points="59.0,10.8 59.9,13.7 63.0,13.7 60.5,15.5 61.5,18.4 59.0,16.6 56.5,18.4 57.5,15.5 55.0,13.7 58.1,13.7" fill="#fff"/><polygon points="77.0,10.8 77.9,13.7 81.0,13.7 78.5,15.5 79.5,18.4 77.0,16.6 74.5,18.4 75.5,15.5 73.0,13.7 76.1,13.7" fill="#fff"/><polygon points="95.0,10.8 95.9,13.7 99.0,13.7 96.5,15.5 97.5,18.4 95.0,16.6 92.5,18.4 93.5,15.5 91.0,13.7 94.1,13.7" fill="#fff"/><polygon points="14.0,19.8 14.9,22.7 18.0,22.7 15.5,24.5 16.5,27.4 14.0,25.6 11.5,27.4 12.5,24.5 10.0,22.7 13.1,22.7" fill="#fff"/><polygon points="32.0,19.8 32.9,22.7 36.0,22.7 33.5,24.5 34.5,27.4 32.0,25.6 29.5,27.4 30.5,24.5 28.0,22.7 31.1,22.7" fill="#fff"/><polygon points="50.0,19.8 50.9,22.7 54.0,22.7 51.5,24.5 52.5,27.4 50.0,25.6 47.5,27.4 48.5,24.5 46.0,22.7 49.1,22.7" fill="#fff"/><polygon points="68.0,19.8 68.9,22.7 72.0,22.7 69.5,24.5 70.5,27.4 68.0,25.6 65.5,27.4 66.5,24.5 64.0,22.7 67.1,22.7" fill="#fff"/><polygon points="86.0,19.8 86.9,22.7 90.0,22.7 87.5,24.5 88.5,27.4 86.0,25.6 83.5,27.4 84.5,24.5 82.0,22.7 85.1,22.7" fill="#fff"/><polygon points="104.0,19.8 104.9,22.7 108.0,22.7 105.5,24.5 106.5,27.4 104.0,25.6 101.5,27.4 102.5,24.5 100.0,22.7 103.1,22.7" fill="#fff"/><polygon points="23.0,28.8 23.9,31.7 27.0,31.7 24.5,33.5 25.5,36.4 23.0,34.6 20.5,36.4 21.5,33.5 19.0,31.7 22.1,31.7" fill="#fff"/><polygon points="41.0,28.8 41.9,31.7 45.0,31.7 42.5,33.5 43.5,36.4 41.0,34.6 38.5,36.4 39.5,33.5 37.0,31.7 40.1,31.7" fill="#fff"/><polygon points="59.0,28.8 59.9,31.7 63.0,31.7 60.5,33.5 61.5,36.4 59.0,34.6 56.5,36.4 57.5,33.5 55.0,31.7 58.1,31.7" fill="#fff"/><polygon points="77.0,28.8 77.9,31.7 81.0,31.7 78.5,33.5 79.5,36.4 77.0,34.6 74.5,36.4 75.5,33.5 73.0,31.7 76.1,31.7" fill="#fff"/><polygon points="95.0,28.8 95.9,31.7 99.0,31.7 96.5,33.5 97.5,36.4 95.0,34.6 92.5,36.4 93.5,33.5 91.0,31.7 94.1,31.7" fill="#fff"/><polygon points="14.0,37.8 14.9,40.7 18.0,40.7 15.5,42.5 16.5,45.4 14.0,43.6 11.5,45.4 12.5,42.5 10.0,40.7 13.1,40.7" fill="#fff"/><polygon points="32.0,37.8 32.9,40.7 36.0,40.7 33.5,42.5 34.5,45.4 32.0,43.6 29.5,45.4 30.5,42.5 28.0,40.7 31.1,40.7" fill="#fff"/><polygon points="50.0,37.8 50.9,40.7 54.0,40.7 51.5,42.5 52.5,45.4 50.0,43.6 47.5,45.4 48.5,42.5 46.0,40.7 49.1,40.7" fill="#fff"/><polygon points="68.0,37.8 68.9,40.7 72.0,40.7 69.5,42.5 70.5,45.4 68.0,43.6 65.5,45.4 66.5,42.5 64.0,40.7 67.1,40.7" fill="#fff"/><polygon points="86.0,37.8 86.9,40.7 90.0,40.7 87.5,42.5 88.5,45.4 86.0,43.6 83.5,45.4 84.5,42.5 82.0,40.7 85.1,40.7" fill="#fff"/><polygon points="104.0,37.8 104.9,40.7 108.0,40.7 105.5,42.5 106.5,45.4 104.0,43.6 101.5,45.4 102.5,42.5 100.0,40.7 103.1,40.7" fill="#fff"/></symbol>
+<symbol id="bd-hispanoamerica" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="24.5" height="84" fill="#006847"/><rect x="24.5" width="24.5" height="84" fill="#fff"/><rect x="49" width="24.5" height="84" fill="#CE1126"/><rect x="73.5" width="73.5" height="42" fill="#FCD116"/><rect x="73.5" y="42" width="73.5" height="21" fill="#003893"/><rect x="73.5" y="63" width="73.5" height="21" fill="#CE1126"/><rect x="147" width="73" height="42" fill="#FFDD00"/><rect x="147" y="42" width="73" height="21" fill="#034EA2"/><rect x="147" y="63" width="73" height="21" fill="#ED1C24"/></symbol>
+<symbol id="bd-internacionales" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="220" height="84" fill="#009EDB"/><g fill="none" stroke="#fff" stroke-width="3"><circle cx="110" cy="42" r="30"/><ellipse cx="110" cy="42" rx="12" ry="30"/><line x1="80" y1="42" x2="140" y2="42"/><path d="M75 16 Q60 42 75 68 M145 16 Q160 42 145 68"/></g></symbol>
+</defs></svg>
+        <button type="button" class="foro-filter-btn region-btn active" aria-pressed="true" data-enfoque="puerto-rico"><svg class="region-bandera" aria-hidden="true" focusable="false"><use href="#bd-puerto-rico"/></svg><span>Puerto Rico</span></button>
+        <button type="button" class="foro-filter-btn region-btn" aria-pressed="false" data-enfoque="estados-unidos"><svg class="region-bandera" aria-hidden="true" focusable="false"><use href="#bd-estados-unidos"/></svg><span>Estados Unidos</span></button>
+        <button type="button" class="foro-filter-btn region-btn" aria-pressed="false" data-enfoque="hispanoamerica"><svg class="region-bandera" aria-hidden="true" focusable="false"><use href="#bd-hispanoamerica"/></svg><span>Hispanoamérica</span></button>
+        <button type="button" class="foro-filter-btn region-btn" aria-pressed="false" data-enfoque="internacionales"><svg class="region-bandera" aria-hidden="true" focusable="false"><use href="#bd-internacionales"/></svg><span>Internacionales</span></button>
+      </nav></div></div>
+        
+        <div class="hero-buttons"><div class="noticias-hero-categorias" id="edu-categoria-filter" data-filter-param="categoria" aria-label="Filtrar por tema">        <button type="button" class="foro-filter-btn cat-tile active" aria-pressed="true" data-categoria="estudiantes-sobresalientes" style="--cat-img:url('images/categoria-edu-estudiantes.webp')"><span>Estudiantes sobresalientes</span></button>
+        <button type="button" class="foro-filter-btn cat-tile" aria-pressed="false" data-categoria="leyes-educativas" style="--cat-img:url('images/categoria-edu-leyes.webp')"><span>Leyes educativas</span></button>
+        <button type="button" class="foro-filter-btn cat-tile" aria-pressed="false" data-categoria="programas-educativos" style="--cat-img:url('images/categoria-edu-programas.webp')"><span>Programas educativos destacados</span></button>
+        <button type="button" class="foro-filter-btn cat-tile" aria-pressed="false" data-categoria="sistemas-mundiales" style="--cat-img:url('images/categoria-edu-sistemas.webp')"><span>Sistemas educativos mundiales</span></button></div></div>
       </div>
     </section>
 
     <main class="main main-block" id="main-content" tabindex="-1">
       
-      <nav class="foro-filters foro-filters-sub" id="edu-categoria-filter" data-filter-param="categoria" aria-label="Filtrar por tema">
-        <button type="button" class="foro-filter-btn active" aria-pressed="true" data-categoria="estudiantes-sobresalientes">Estudiantes sobresalientes</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-categoria="leyes-educativas">Leyes educativas</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-categoria="programas-educativos">Programas educativos destacados</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-categoria="sistemas-mundiales">Sistemas educativos mundiales</button>
-      </nav>
-      <nav class="foro-filters foro-filters-sub" id="edu-enfoque-filter" data-filter-param="enfoque" data-local data-sin-reinicio aria-label="Filtrar por región">
-        <button type="button" class="foro-filter-btn active" aria-pressed="true" data-enfoque="">Todas</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-enfoque="puerto-rico">Puerto Rico</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-enfoque="estados-unidos">Estados Unidos</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-enfoque="hispanoamerica">Hispanoamérica</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-enfoque="internacionales">Internacionales</button>
-      </nav>
       <div class="card-grid contenidos-grid" id="edu-list" data-seccion="educacion" data-filters="edu-categoria-filter edu-enfoque-filter" data-hint="edu-hint" aria-live="polite" aria-busy="true"></div>
       <p class="home-hint" id="edu-hint" aria-live="polite"></p>
       <noscript><p class="empty-state">Activa JavaScript para ver este contenido.</p></noscript>
@@ -185,6 +188,7 @@
         <form class="newsletter-form">
           <label for="edu-email" class="visually-hidden">Correo electrónico</label>
           <input id="edu-email" type="email" placeholder="tucorreo@example.com" required autocomplete="email">
+            <input type="text" name="sitio_web" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit">Suscribirme</button>
         </form>
         <p class="newsletter-status" aria-live="polite"></p>
@@ -215,7 +219,7 @@
             <img src="images/instagram.webp" alt="Instagram" width="28" height="28" loading="lazy">
           </a>
           <a href="https://www.youtube.com/@sabiasquePR" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="social-youtube">
-            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="5" width="26" height="18" rx="6" fill="#FF0000"/><path d="M11.5 9.7l7.5 4.3-7.5 4.3z" fill="#fff"/></svg>
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#FF0000"/><path d="M11 9.2l8 4.8-8 4.8z" fill="#fff"/></svg>
           </a>
         </div></div>
         </div>
@@ -225,17 +229,18 @@
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
           </ul>
         </nav>
         <nav aria-label="Proyecto">
           <h2 class="footer-h">Proyecto</h2>
           <ul>
-            <li><a href="contacto.html#manifiesto">Manifiesto</a></li>
+            <li><a href="accesibilidad.html">Accesibilidad</a></li>
             <li><a href="details.html">Servicios</a></li>
             <li><a href="premium.html">Apoya el canal</a></li>
-            <li><a href="contacto.html">Quiénes somos</a></li>
+            <li><a href="como-verificamos.html">Cómo verificamos</a></li>
+            <li><a href="contacto.html">Quiénes somos y manifiesto</a></li>
             <li><a href="rss.xml">RSS</a></li>
           </ul>
         </nav>
@@ -244,7 +249,7 @@
           <address>
             <a href="mailto:contacto@sabiasquepr.com">contacto@sabiasquepr.com</a><br>
             (787) 435-8872<br>
-            San Juan, PR 00901
+            PO Box 3, Fajardo, PR 00738-0003
           </address>
         </div>
       </div>
@@ -326,7 +331,7 @@
       apiUrl:      'http://localhost:3000',
       youtubeApiKey: '',
       turnstileSiteKey: '0x4AAAAAAFD1ChRrVsC9PVWd',
-      i18nVersion: '627a3724'
+      i18nVersion: 'cba1896d'
     };
   </script>
   <script src="i18n.js"></script>

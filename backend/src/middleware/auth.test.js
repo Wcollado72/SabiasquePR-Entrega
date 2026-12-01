@@ -67,3 +67,23 @@ describe('requireAdmin', () => {
     expect(res.status).not.toHaveBeenCalled();
   });
 });
+
+describe('servicio externo de confianza (marcador interno)', () => {
+  test('requireAuth deja pasar si el servidor ya marco la peticion y puso al usuario', async () => {
+    const req = { headers: {}, servicioExterno: true, user: { id: 's', rol: 'admin' } };
+    const res = mockRes();
+    const next = jest.fn();
+    await requireAuth(req, res, next);
+    expect(next).toHaveBeenCalled();
+    expect(res.status).not.toHaveBeenCalled();
+  });
+
+  test('sin el marcador del servidor sigue respondiendo 401, aunque haya usuario', async () => {
+    const req = { headers: {}, user: { id: 's', rol: 'admin' } };
+    const res = mockRes();
+    const next = jest.fn();
+    await requireAuth(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baloncesto</title>
+<style>
+  body{margin:0;background:#1b2838;font-family:Arial,Helvetica,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
+  h1{margin:10px 0 4px;font-size:22px;letter-spacing:1px}
+  #info{font-size:18px;margin-bottom:6px}
+  canvas{border:3px solid #fff;border-radius:8px;max-width:95vw;height:auto;display:block;touch-action:manipulation}
+  #msg{height:32px;line-height:32px;font-size:26px;font-weight:bold;margin:6px;transition:opacity .3s}
+  button{font-size:22px;padding:12px 44px;border:none;border-radius:30px;background:#ff8c1a;color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #b35f00;margin-bottom:14px}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #b35f00}
+  button:disabled{background:#888;box-shadow:none;cursor:default;transform:none}
+</style>
+</head>
+<body>
+<h1>BALONCESTO</h1>
+<div id="info">Puntos: <span id="puntos">0</span> &nbsp;|&nbsp; Intentos: <span id="intentos">0</span></div>
+<canvas id="c" width="400" height="600"></canvas>
+<div id="msg"></div>
+<button id="btn">Tirar</button>
+
+<script>
+(function(){
+  const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const elP=document.getElementById('puntos'), elI=document.getElementById('intentos');
+  const elMsg=document.getElementById('msg'), btn=document.getElementById('btn');
+
+  let puntos=0, intentos=0, msgT=0, tiempo=0;
+  const g=1400;
+  const hoop={x:W/2, y:175, amp:115, speed:0.9, rimW:36, boardW:80};
+  const ball={x:W/2, y:H-80, r:36, vx:0, vy:0, s:1, t:0, T:0, state:'idle', behind:false, net:false};
+
+  function mostrar(texto,color){
+    elMsg.textContent=texto; elMsg.style.color=color; elMsg.style.opacity=1; msgT=1.6;
+  }
+
+  function tirar(){
+    if(ball.state!=='idle') return;
+    intentos++; elI.textContent=intentos;
+    const apex=hoop.y-110;
+    const vy0=-Math.sqrt(2*g*(ball.y-apex));
+    const ta=-vy0/g, td=Math.sqrt(2*(hoop.y-apex)/g);
+    ball.T=ta+td; ball.t=0; ball.vy=vy0;
+    ball.vx=(hoop.x-ball.x)/ball.T;
+    ball.s=1; ball.behind=false; ball.net=false; ball.state='vuelo';
+    btn.disabled=true;
+  }
+
+  function reiniciarBola(){
+    ball.x=W/2; ball.y=H-80; ball.vx=0; ball.vy=0; ball.s=1;
+    ball.state='idle'; ball.behind=false; ball.net=false;
+    btn.disabled=false;
+  }
+
+  function actualizar(dt){
+    tiempo+=dt;
+    hoop.speed=Math.min(2.2, 0.9+puntos*0.04);
+    hoop.x=W/2+hoop.amp*Math.sin(tiempo*hoop.speed);
+
+    if(msgT>0){ msgT-=dt; if(msgT<=0) elMsg.style.opacity=0; }
+
+    if(ball.state==='vuelo'){
+      ball.t+=dt;
+      ball.x+=ball.vx*dt;
+      ball.vy+=g*dt;
+      ball.y+=ball.vy*dt;
+      ball.s=Math.max(0.42, 1-0.58*ball.t/ball.T);
+      if(ball.t>=ball.T){
+        const d=Math.abs(ball.x-hoop.x);
+        const rb=ball.r*ball.s;
+        if(d<hoop.rimW-6){
+          puntos+=2; elP.textContent=puntos;
+          mostrar('¡Canasta!','#4cff7a');
+          ball.state='red'; ball.behind=true; ball.net=true;
+          ball.vy=140; ball.vx=0;
+        }else if(d<hoop.rimW+rb){
+          mostrar('Fallaste','#ff5555');
+          ball.state='rebote';
+          ball.vy=-380; ball.vx=(ball.x>hoop.x?1:-1)*150;
+        }else if(d<hoop.boardW+rb*0.5){
+          mostrar('Fallaste','#ff5555');
+          ball.state='rebote';
+          ball.vy=-250; ball.vx=ball.vx*0.3;
+        }else{
+          mostrar('Fallaste','#ff5555');
+          ball.state='caida';
+        }
+      }
+    }else if(ball.state==='red'){
+      ball.x=hoop.x;
+      ball.y+=ball.vy*dt;
+      if(ball.y>hoop.y+70){ ball.state='caida'; ball.vy=120; ball.vx=0; }
+    }else if(ball.state==='rebote'){
+      ball.vy+=g*dt; ball.y+=ball.vy*dt; ball.x+=ball.vx*dt;
+      ball.s=Math.min(1, ball.s+0.6*dt);
+      if(ball.y>H+60) reiniciarBola();
+    }else if(ball.state==='caida'){
+      ball.vy+=g*dt; ball.y+=ball.vy*dt; ball.x+=ball.vx*dt;
+      if(ball.y>H+60) reiniciarBola();
+    }
+  }
+
+  function dibujarFondo(){
+    const cielo=ctx.createLinearGradient(0,0,0,H*0.72);
+    cielo.addColorStop(0,'#2b4a70'); cielo.addColorStop(1,'#6f93bb');
+    ctx.fillStyle=cielo; ctx.fillRect(0,0,W,H*0.72);
+    const suelo=ctx.createLinearGradient(0,H*0.72,0,H);
+    suelo.addColorStop(0,'#d19a5b'); suelo.addColorStop(1,'#a0652c');
+    ctx.fillStyle=suelo; ctx.fillRect(0,H*0.72,W,H*0.28);
+    ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,H*0.72); ctx.lineTo(W,H*0.72); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(W/2,H*0.88,150,30,0,Math.PI,2*Math.PI); ctx.stroke();
+  }
+
+  function dibujarTablero(){
+    const x=hoop.x, y=hoop.y;
+    ctx.fillStyle='#555'; ctx.fillRect(x-5,y-180,10,80);
+    ctx.fillStyle='#f4f4f4'; ctx.fillRect(x-80,y-110,160,105);
+    ctx.strokeStyle='#d33'; ctx.lineWidth=4;
+    ctx.strokeRect(x-80,y-110,160,105);
+    ctx.strokeRect(x-28,y-52,56,44);
+    ctx.fillStyle='#666'; ctx.fillRect(x-7,y-10,14,10);
+  }
+
+  function dibujarAroYRed(){
+    const x=hoop.x, y=hoop.y, rw=hoop.rimW;
+    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=1.5;
+    const n=10, h=70, rw2=rw*0.6;
+    for(let i=0;i<n;i++){
+      const a=(i/n)*Math.PI*2;
+      ctx.beginPath();
+      ctx.moveTo(x+Math.cos(a)*rw, y+Math.sin(a)*10);
+      ctx.lineTo(x+Math.cos(a+0.5)*rw2, y+h+Math.sin(a+0.5)*5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x+Math.cos(a)*rw, y+Math.sin(a)*10);
+      ctx.lineTo(x+Math.cos(a-0.5)*rw2, y+h+Math.sin(a-0.5)*5);
+      ctx.stroke();
+    }
+    for(let k=1;k<=3;k++){
+      const f=k/3.5;
+      ctx.beginPath(); ctx.ellipse(x,y+h*f,rw+(rw2-rw)*f,10+(5-10)*f,0,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.strokeStyle='#ff6a00'; ctx.lineWidth=6;
+    ctx.beginPath(); ctx.ellipse(x,y,rw,10,0,0,Math.PI*2); ctx.stroke();
+  }
+
+  function dibujarPelota(){
+    const r=ball.r*ball.s, x=ball.x, y=ball.y;
+    ctx.save(); ctx.translate(x,y);
+    ctx.fillStyle='#f58220';
+    ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#111'; ctx.lineWidth=Math.max(1.5,r*0.08);
+    ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.clip();
+    ctx.beginPath(); ctx.moveTo(-r,0); ctx.lineTo(r,0); ctx.moveTo(0,-r); ctx.lineTo(0,r); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-1.6*r,0,1.15*r,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(1.6*r,0,1.15*r,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function dibujar(){
+    dibujarFondo();
+    if(ball.state==='idle'){
+      ctx.fillStyle='rgba(0,0,0,0.25)';
+      ctx.beginPath(); ctx.ellipse(ball.x,ball.y+ball.r+6,ball.r*0.9,8,0,0,Math.PI*2); ctx.fill();
+    }
+    dibujarTablero();
+    if(ball.behind) dibujarPelota();
+    dibujarAroYRed();
+    if(!ball.behind) dibujarPelota();
+  }
+
+  let ultimo=performance.now();
+  function bucle(ahora){
+    let dt=(ahora-ultimo)/1000; ultimo=ahora;
+    if(dt>0.05) dt=0.05;
+    actualizar(dt);
+    dibujar();
+    requestAnimationFrame(bucle);
+  }
+
+  btn.addEventListener('click',tirar);
+  document.addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); tirar(); } });
+  requestAnimationFrame(bucle);
+})();
+</script>
+</body>
+</html>

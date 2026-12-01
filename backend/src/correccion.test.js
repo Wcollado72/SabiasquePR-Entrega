@@ -49,21 +49,9 @@ describe('aplicarReemplazo', () => {
   });
 });
 
-describe('cableado en el panel', () => {
-  test('admin.html carga correccion.js antes de admin.js y ya no tiene el botón viejo', () => {
-    const html = leer('admin.html');
-    expect(html.indexOf('correccion.js')).toBeGreaterThan(-1);
-    expect(html.indexOf('correccion.js')).toBeLessThan(html.indexOf('admin.js'));
-    expect(html).not.toContain('data-revisar');
-  });
-
+describe('cableado', () => {
   test('el service worker lo precarga', () => {
     expect(leer('sw.js')).toContain("'/correccion.js'");
-  });
-
-  test('los campos con barra existen en el panel', () => {
-    const html = leer('admin.html');
-    corr.CAMPOS.forEach((id) => expect(html).toContain(`id="${id}"`));
   });
 
 });

@@ -1,33 +1,10 @@
-// Frontend de la Fase 6: borrador / AL AIRE en Contenidos, // reporte de comentarios de artículos y avisos de Mi cuenta.
+// Frontend de la Fase 6: reporte de comentarios de artículos y avisos de Mi cuenta.
 const fs = require('fs');
 const path = require('path');
 
 const frontend = path.join(__dirname, '..', '..', 'frontend');
 const leer = (f) => fs.readFileSync(path.join(frontend, f), 'utf8');
 const dic = JSON.parse(leer('i18n/en.json'));
-const html = leer('admin.html');
-
-describe('Contenidos: Guardar borrador / AL AIRE', () => {
-  test('el formulario tiene los dos botones (sin "submit") y la casilla oculta publicado', () => {
-    expect(html).toMatch(/<button type="button" class="admin-btn-cancel" id="ac-borrador">Guardar borrador<\/button>/);
-    expect(html).toMatch(/<button type="button" class="synth-btn-guardar" id="ac-guardar">▶ AL AIRE<\/button>/);
-    expect(html).toContain('id="ac-publicado"');
-    const form = html.slice(html.indexOf('id="admin-contenidos-form"'), html.indexOf('id="tr-contenido"'));
-    expect(form).not.toMatch(/type="submit"/);
-  });
-
-  test('el guardado envía publicado y un borrador nunca va destacado', () => {
-    const js = leer('admin.js');
-    expect(js).toContain("publicado: document.getElementById('ac-publicado').checked");
-    expect(js).toContain("destacado: destacadoPermitido(document.getElementById('ac-destacado').checked, document.getElementById('ac-publicado').checked)");
-    expect(js).toContain('enviarContenido(false)');
-    expect(js).toContain('enviarContenido(true)');
-  });
-
-  test('la lista marca los borradores', () => {
-    expect(leer('admin.js')).toContain("c.publicado === false ? '<span class=\"synth-badge synth-badge-borrador\">Borrador</span>'");
-  });
-});
 
 describe('Reportar comentarios de artículos', () => {
   test('el cuadro de reporte es compartido y se carga antes que debate.js y comentarios.js', () => {

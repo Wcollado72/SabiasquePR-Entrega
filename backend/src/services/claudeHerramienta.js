@@ -12,7 +12,7 @@ function calcularCosto(usage, precios = PRECIOS_HAIKU) {
   return ((usage?.input_tokens || 0) * precios.entrada + (usage?.output_tokens || 0) * precios.salida) / 1_000_000;
 }
 
-async function llamarHerramienta({ modelo, maxTokens, herramienta, prompt, precios = PRECIOS_HAIKU }) {
+async function llamarHerramienta({ modelo, maxTokens, herramienta, prompt, contenido, precios = PRECIOS_HAIKU }) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY no esta configurada en el servidor.');
 
@@ -24,7 +24,7 @@ async function llamarHerramienta({ modelo, maxTokens, herramienta, prompt, preci
       max_tokens: maxTokens,
       tools: [herramienta],
       tool_choice: { type: 'tool', name: herramienta.name },
-      messages: [{ role: 'user', content: prompt }],
+      messages: [{ role: 'user', content: contenido || prompt }],
     }),
   });
   const data = await res.json().catch(() => ({}));

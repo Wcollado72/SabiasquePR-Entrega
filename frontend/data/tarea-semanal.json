@@ -1,0 +1,120 @@
+{
+  "fecha": "2026-11-24",
+  "vence": "2026-12-01",
+  "titulo": "Un juego de baloncesto",
+  "tipo": "app",
+  "instruccion": "Crea un juego de baloncesto en un solo archivo HTML (con su CSS y su JavaScript dentro, sin librerías ni imágenes externas y sin usar internet). Todo se ve de frente: el aro con su tablero arriba, en el centro, y moviéndose de lado a lado; abajo, una pelota de baloncesto naranja con sus líneas negras. La pelota solo se mueve cuando se toca el botón «Tirar»: entonces sale hacia el aro con gravedad, y se ve más pequeña al alejarse. Solo anota si pasa por el aro; si no, falla y cae o rebota. Cuenta los puntos y los intentos, y muestra «¡Canasta!» o «Fallaste». Todo el texto va en español. Responde solo con el código, sin explicaciones.",
+  "costo_total": 1.4131,
+  "nivel": "alto_catalogo",
+  "nivel_etiqueta": "los modelos de nivel alto de cada IA (no los más nuevos)",
+  "criterios": [
+    {
+      "id": "c1",
+      "texto": "Abre y funciona sin errores"
+    },
+    {
+      "id": "c2",
+      "texto": "La pelota solo sale al tocar «Tirar»"
+    },
+    {
+      "id": "c3",
+      "texto": "El aro se mueve de lado a lado"
+    },
+    {
+      "id": "c4",
+      "texto": "Se puede fallar (no entra siempre)"
+    },
+    {
+      "id": "c5",
+      "texto": "Cuenta puntos e intentos y avisa si anotó o falló"
+    },
+    {
+      "id": "c6",
+      "texto": "Se ve como baloncesto, de frente y con una pelota reconocible"
+    }
+  ],
+  "veredicto": "Con los modelos de nivel alto de cada IA, las 4 cumplieron todo lo pedido y las 4 se ven mucho mejor que en la primera prueba, con instrucciones más detalladas. Las diferencias están en el detalle: ChatGPT y Claude son los más completos, Gemini el más vistoso pero el más difícil, y Perplexity el más sencillo. Con una sola corrida no se declara una ganadora.",
+  "nota": "Modelos usados (nivel alto de cada IA al 7 de noviembre; ya hay modelos más nuevos que se evaluarán con el mismo método): ChatGPT, gpt-6.1-sol; Claude, claude-fable-5-1; Gemini, gemini-3.8-flash; Perplexity, el agente de su plataforma en esfuerzo alto, que por dentro usó openai/gpt-6.1-terra. Los modelos más capaces no cuestan lo mismo: el costo real va en cada línea. Una persona probó cada juego.",
+  "entregas": [
+    {
+      "ia": "chatgpt",
+      "nombre": "ChatGPT",
+      "modelo": "gpt-6.1-sol",
+      "costo": 0.063,
+      "segundos": 100.3,
+      "lineas": 476,
+      "palabras": 2049,
+      "archivo": "chatgpt.html",
+      "codigo": "chatgpt.html",
+      "resultado": {
+        "c1": true,
+        "c2": true,
+        "c3": true,
+        "c4": true,
+        "c5": true,
+        "c6": true,
+        "nota": "Cancha completa y aro de frente con su red; pelota de baloncesto con sus líneas. Anotó 2 de 13 en mi prueba: pide buen tiempo."
+      }
+    },
+    {
+      "ia": "claude",
+      "nombre": "Claude",
+      "modelo": "claude-fable-5-1",
+      "costo": 1.3019,
+      "segundos": 123.1,
+      "lineas": 193,
+      "palabras": 369,
+      "archivo": "claude.html",
+      "codigo": "claude.html",
+      "resultado": {
+        "c1": true,
+        "c2": true,
+        "c3": true,
+        "c4": true,
+        "c5": true,
+        "c6": true,
+        "nota": "Muy buen aspecto: tablero, red y pelota con sombra. Anotó 2 de 8 y falló el resto. Su primera corrida se cortó por llegar al límite de largo y se repitió; el costo suma las dos."
+      }
+    },
+    {
+      "ia": "gemini",
+      "nombre": "Gemini",
+      "modelo": "gemini-3.8-flash",
+      "costo": 0.0259,
+      "segundos": 67.4,
+      "lineas": 652,
+      "palabras": 2142,
+      "archivo": "gemini.html",
+      "codigo": "gemini.html",
+      "resultado": {
+        "c1": true,
+        "c2": true,
+        "c3": true,
+        "c4": true,
+        "c5": true,
+        "c6": true,
+        "nota": "Muy vistoso: pelota con relieve, cancha en perspectiva y marcador. Es el más difícil: no anotó en 22 intentos de mi prueba."
+      }
+    },
+    {
+      "ia": "perplexity",
+      "nombre": "Perplexity",
+      "modelo": "openai/gpt-6.1-terra (high)",
+      "costo": 0.0223,
+      "segundos": 52.9,
+      "lineas": 340,
+      "palabras": 1126,
+      "archivo": "perplexity.html",
+      "codigo": "perplexity.html",
+      "resultado": {
+        "c1": true,
+        "c2": true,
+        "c3": true,
+        "c4": true,
+        "c5": true,
+        "c6": true,
+        "nota": "Sencillo y claro: aro de frente, pelota reconocible y mensaje en cada tiro. Anotó 1 de 9."
+      }
+    }
+  ]
+}

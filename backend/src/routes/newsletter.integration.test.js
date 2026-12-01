@@ -42,6 +42,14 @@ describe('POST /api/newsletter/subscribe', () => {
     expect(JSON.parse(options.body).email).toBe('test@example.com');
   });
 
+  test('si la casilla trampa sitio_web viene con texto responde ok pero NO llama a beehiiv (robot)', async () => {
+    global.fetch.mockClear();
+    const res = await request(app).post('/api/newsletter/subscribe').send({ email: 'bot@example.com', sitio_web: 'http://spam.example' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true });
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
   test('400 con el mensaje de beehiiv cuando el correo ya esta suscrito', async () => {
     global.fetch.mockResolvedValueOnce({
       ok: false,

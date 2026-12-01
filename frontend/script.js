@@ -153,6 +153,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const count = cart.reduce((s, i) => s + i.qty, 0);
 
     cartCountEl.textContent = count;
+    const btnCarrito = document.getElementById('cart-btn');   // el nombre accesible incluye el número visible (WCAG 2.5.3)
+    if (btnCarrito) btnCarrito.setAttribute('aria-label', (window.SQPR_LANG === 'en' ? 'View cart, ' + count + ' items' : 'Ver carrito, ' + count + ' artículos'));
     cartTotalEl.textContent = '$' + total.toFixed(2);
 
     if (cart.length === 0) {
@@ -332,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const res = await fetch(apiUrl + '/api/newsletter/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, sitio_web: (form.querySelector('.hp-field') || {}).value || '' }),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {

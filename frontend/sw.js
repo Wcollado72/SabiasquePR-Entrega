@@ -8,8 +8,8 @@
 
 // Sube estos números en cada rediseño o cambio de imágenes:
 // las imágenes usan cache-first y, sin cambiar la versión, se quedarían viejas.
-const CACHE_NAME  = 'sqpr-v62';
-const CACHE_PAGES = 'sqpr-pages-v41';
+const CACHE_NAME  = 'sqpr-v131';
+const CACHE_PAGES = 'sqpr-pages-v105';
 
 // Assets estáticos que se cachean al instalar (todos deben existir)
 const STATIC_ASSETS = [
@@ -22,6 +22,8 @@ const STATIC_ASSETS = [
   '/revolucion-humana.html',
   '/educacion.html',
   '/premium.html',
+  '/accesibilidad.html',
+  '/accesibilidad.js',
   '/tienda.html',
   '/contacto.html',
   '/details.html',
@@ -35,6 +37,7 @@ const STATIC_ASSETS = [
   '/editorial.js',
   '/home.js',
   '/regiones.js',
+  '/agentes-fondo.js',
   '/clasificacion.js',
   '/correccion.js',
   '/noticias.js',
@@ -42,6 +45,7 @@ const STATIC_ASSETS = [
   '/contenidos.js',
   '/citas.js',
   '/recurso.js',
+  '/grafica.js',
   '/reset-password.js',
   '/reporte.js',
   '/debate.js',
@@ -58,7 +62,7 @@ const STATIC_ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(STATIC_ASSETS))
+      .then(cache => cache.addAll(STATIC_ASSETS.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

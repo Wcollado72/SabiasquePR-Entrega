@@ -348,12 +348,12 @@ describe('PUT /api/contenidos/:id', () => {
     expect(res.status).toBe(200);
     const [, values] = pool.query.mock.calls[1];
     // subformato..citaSinFuenteExterna, subseccion, esPremium, enfoque van antes de idioma_original e ia_herramientas
-    expect(values.slice(-20, -9)).toEqual([
+    expect(values.slice(-22, -11)).toEqual([
       'reportaje', 'parcial', 'apa', 'Jane Doe', '2026', 'Original', '2026-09-20', false, null, false, null,
     ]);
-    expect(values[values.length - 9]).toBe('es');
-    expect(values[values.length - 8]).toEqual([]);
-    expect(values[values.length - 7]).toBe(true); // publicado se conserva
+    expect(values[values.length - 11]).toBe('es');
+    expect(values[values.length - 10]).toEqual([]);
+    expect(values[values.length - 9]).toBe(true); // publicado se conserva
   });
 
   test('PUT sin iaHerramientas conserva las guardadas', async () => {
@@ -365,7 +365,7 @@ describe('PUT /api/contenidos/:id', () => {
     expect(res.status).toBe(200);
     const [sql, values] = pool.query.mock.calls[1];
     expect(sql).toMatch(/ia_herramientas=\$29::text\[\]/);
-    expect(values[values.length - 8]).toEqual(['claude', 'Otra IA']);
+    expect(values[values.length - 10]).toEqual(['claude', 'Otra IA']);
   });
 
   test('PUT con iaHerramientas las normaliza y las guarda', async () => {
@@ -377,7 +377,7 @@ describe('PUT /api/contenidos/:id', () => {
       .send({ divulgacionIa: 'generado', iaHerramientas: ['Gemini', ' Mi IA '] });
     expect(res.status).toBe(200);
     const [, values] = pool.query.mock.calls[1];
-    expect(values[values.length - 8]).toEqual(['gemini', 'Mi IA']);
+    expect(values[values.length - 10]).toEqual(['gemini', 'Mi IA']);
   });
 
   test('400 si iaHerramientas llega sin divulgacionIa y la pieza tiene divulgacion "no"', async () => {
@@ -396,7 +396,7 @@ describe('PUT /api/contenidos/:id', () => {
     const res = await request(app).put('/api/contenidos/a').set('x-test-user', ADMIN).send({ divulgacionIa: 'no' });
     expect(res.status).toBe(200);
     const [, values] = pool.query.mock.calls[1];
-    expect(values[values.length - 8]).toEqual([]);
+    expect(values[values.length - 10]).toEqual([]);
   });
 });
 

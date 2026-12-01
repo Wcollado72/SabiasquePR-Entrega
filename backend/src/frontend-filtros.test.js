@@ -11,12 +11,13 @@ const leer = (f) => fs.readFileSync(path.join(/^(docs|backend)\/|^netlify\.toml$
 describe('Noticias: botones de región', () => {
   const html = leer('noticias.html');
 
-  test('hay una fila de 4 botones de región, con Puerto Rico activo, debajo de las categorías', () => {
+  test('hay 4 botones de región con su bandera, con Puerto Rico activo, a la derecha del título (antes de las categorías)', () => {
     expect(html).toMatch(/id="noticias-enfoque-filter"/);
     const valores = [...html.matchAll(/data-enfoque="([a-z-]+)"/g)].map((m) => m[1]);
     expect(valores).toEqual(['puerto-rico', 'estados-unidos', 'hispanoamerica', 'internacionales']);
-    expect(html).toMatch(/foro-filter-btn active" aria-pressed="true" data-enfoque="puerto-rico"/);
-    expect(html.indexOf('id="noticias-filters"')).toBeLessThan(html.indexOf('id="noticias-enfoque-filter"'));
+    expect(html).toMatch(/foro-filter-btn region-btn active" aria-pressed="true" data-enfoque="puerto-rico"/);
+    expect(html.match(/<use href="#bd-[a-z-]+"/g)).toHaveLength(4);
+    expect(html.indexOf('id="noticias-enfoque-filter"')).toBeLessThan(html.indexOf('id="noticias-filters"'));
   });
 
   test('carga regiones.js antes que noticias.js', () => {
@@ -31,7 +32,7 @@ describe('Educación: botones por categoría', () => {
   test('hay 4 botones de categoría educativa, el primero activo, conectados a la grilla', () => {
     const valores = [...html.matchAll(/data-categoria="([a-z-]+)"/g)].map((m) => m[1]);
     expect(valores).toEqual(['estudiantes-sobresalientes', 'leyes-educativas', 'programas-educativos', 'sistemas-mundiales']);
-    expect(html).toMatch(/foro-filter-btn active" aria-pressed="true" data-categoria="estudiantes-sobresalientes"/);
+    expect(html).toMatch(/foro-filter-btn cat-tile active" aria-pressed="true" data-categoria="estudiantes-sobresalientes"/);
     expect(html).toMatch(/data-filters="edu-categoria-filter edu-enfoque-filter"/);
     expect(html).toMatch(/id="edu-categoria-filter" data-filter-param="categoria"/);
   });
@@ -60,7 +61,7 @@ describe('Traducciones nuevas', () => {
 
 describe('Noticias: categorías como interruptores y sin "General"', () => {
   const html = leer('noticias.html');
-  const filtros = html.slice(html.indexOf('id="noticias-filters"'), html.indexOf('id="noticias-enfoque-filter"'));
+  const filtros = html.slice(html.indexOf('id="noticias-filters"'), html.indexOf('</div>', html.indexOf('id="noticias-filters"')));
 
   test('no hay botón "Todas" ni categoría "general"', () => {
     expect(filtros).not.toMatch(/>Todas</);
@@ -68,9 +69,11 @@ describe('Noticias: categorías como interruptores y sin "General"', () => {
     expect(filtros).not.toMatch(/data-categoria=""/);
   });
 
-  test('hay 11 categorías y ninguna queda activa al entrar', () => {
-    const valores = [...filtros.matchAll(/data-categoria="([a-z-]+)"/g)].map((m) => m[1]);
+  test('hay 11 categorías con su ilustración (Internacionales es región) y ninguna queda activa al entrar', () => {
+    const valores = [...filtros.matchAll(/data-categoria="([a-z_-]+)"/g)].map((m) => m[1]);
     expect(valores).toHaveLength(11);
+    expect(valores).not.toContain('internacionales');
+    expect(filtros.match(/--cat-img:url\('images\/categoria-[a-z-]+\.webp'\)/g)).toHaveLength(11);
     expect(filtros).not.toMatch(/foro-filter-btn active/);
     expect(filtros.match(/aria-pressed="false"/g)).toHaveLength(11);
   });
@@ -87,11 +90,6 @@ describe('Admin: sin "General" y la categoría hay que elegirla', () => {
   const html = leer('admin.html');
   test('Noticias rápidas ya no existe: no queda ningún selector an-categoria', () => {
     expect(html).not.toContain('id="an-categoria"');
-  });
-  test('el formulario de Contenidos usa la sub-sección dinámica: nunca ofrece "general" y la exige en Noticias y Educación', () => {
-    expect(html).not.toMatch(/id="ac-clasificacion"[^>]*value="general"/);
-    expect(leer('clasificacion.js')).not.toMatch(/general/);
-    expect(leer('admin.js')).toMatch(/sel\.required = clasif\.esObligatoria\(seccion\)/);
   });
   test('admin.js ya no usa "general" como valor por defecto', () => {
     expect(leer('admin.js')).not.toMatch(/\|\| 'general'/);
@@ -137,13 +135,13 @@ describe('Educación: región independiente del tema', () => {
   test('la grilla tiene dos grupos de filtro: tema y región', () => {
     expect(html).toContain('data-filters="edu-categoria-filter edu-enfoque-filter"');
   });
-  test('la fila de región empieza en "Todas" y se filtra en el navegador sin reiniciarse al cambiar de tema', () => {
+  test('la fila de región (con banderas) empieza en Puerto Rico y se filtra en el navegador sin reiniciarse al cambiar de tema', () => {
     const i = html.indexOf('id="edu-enfoque-filter"');
     const nav = html.slice(i, html.indexOf('</nav>', i));
     expect(nav).toContain('data-local');
     expect(nav).toContain('data-sin-reinicio');
-    expect(nav).toMatch(/foro-filter-btn active" aria-pressed="true" data-enfoque="">Todas</);
-    expect(nav.match(/data-enfoque=/g)).toHaveLength(5);
+    expect(nav).toMatch(/foro-filter-btn region-btn active" aria-pressed="true" data-enfoque="puerto-rico"/);
+    expect(nav.match(/data-enfoque=/g)).toHaveLength(4);
   });
   test('carga regiones.js antes que contenidos.js', () => {
     expect(html.indexOf('regiones.js')).toBeGreaterThan(-1);

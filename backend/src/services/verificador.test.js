@@ -97,7 +97,7 @@ describe('verificarOferta (sin gastar dinero: Claude simulado)', () => {
 
   test('normalizarReporte limita listas y tolera basura', () => {
     const r = normalizarReporte({ puntos_a_favor: Array(20).fill('a'), que_hacer: [1, null, 'b'], fuentes: 'no' }, []);
-    expect(r.reporte.puntos_a_favor).toHaveLength(8);
+    expect(r.reporte.puntos_a_favor).toHaveLength(5);
     expect(r.reporte.que_hacer).toEqual(['b']);
     expect(r.reporte.fuentes).toEqual([]);
   });

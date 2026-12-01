@@ -25,7 +25,7 @@ describe('validateVerificar', () => {
   test('exige algo que revisar, limita enlaces y archivos', () => {
     expect(validateVerificar({})[0]).toMatch(/al menos/);
     expect(validateVerificar({ urls: ['javascript:alert(1)'] })[0]).toMatch(/enlaces/);
-    expect(validateVerificar({ texto: 'x', archivos: Array(5).fill({ media_type: 'image/png', data: PNG }) }).join()).toMatch(/Máximo 4/);
+    expect(validateVerificar({ texto: 'x', archivos: Array(4).fill({ media_type: 'image/png', data: PNG }) }).join()).toMatch(/Máximo 3 fotos/);
   });
 });
 

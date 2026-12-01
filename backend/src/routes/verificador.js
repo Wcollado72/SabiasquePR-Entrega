@@ -6,6 +6,7 @@ const { requireAuth } = require('../middleware/auth');
 const { validateVerificar } = require('../validators/verificador');
 const { verificarOferta } = require('../services/verificador');
 const { entenderSolicitud } = require('../services/oracleEntender');
+const { CATEGORIAS } = require('../services/rutasVerificador');
 const { saldo, elegirConcesion, venceEn } = require('../services/verificadorCreditos');
 const { registrarUsoAgente } = require('../util/usoIa');
 const { crearHuella, buscarSimilar } = require('../util/busquedaSimilar');
@@ -60,10 +61,10 @@ router.post('/entender', requireAuth, async (req, res) => {
   const { texto, urls, archivos, preocupacion } = req.body;
   try {
     const r = await entenderSolicitud({
-      texto: (texto || '').trim(), urls: urls || [], preocupacion: (preocupacion || '').trim(), archivos: (archivos || []).length,
+      texto: (texto || '').trim(), urls: urls || [], preocupacion: (preocupacion || '').trim(), archivos: archivos || [],
     });
     await registrarUsoAgente(pool, { agente: 'verificador', fuenteTipo: 'texto', usage: r.usage, creadoPor: req.user.id });
-    res.json({ ok: true, tipo: r.tipo, resumen: r.resumen, faltan: r.faltan });
+    res.json({ ok: true, tipo: r.tipo, resumen: r.resumen, faltan: r.faltan, categoria: r.categoria, preguntas: r.preguntas });
   } catch (err) {
     console.error('Error de The Oracle al entender el pedido:', err.message);
     res.status(502).json({ ok: false, error: 'The Oracle no pudo revisar tu pedido ahora.' });
@@ -74,6 +75,7 @@ router.post('/', requireAuth, async (req, res) => {
   const errors = validateVerificar(req.body);
   if (errors.length) return res.status(400).json({ ok: false, error: errors[0] });
   const { texto, urls, archivos, preocupacion, continuar } = req.body;
+  const categoria = CATEGORIAS.includes(req.body.categoria) ? req.body.categoria : 'otro';
   const huella = crearHuella({ texto, preocupacion, urls });
   const esAdmin = req.user.rol === 'admin';
   let reservada = null;
@@ -108,7 +110,7 @@ router.post('/', requireAuth, async (req, res) => {
     }
     let out;
     try {
-      out = await verificarOferta({ texto: (texto || '').trim(), urls: urls || [], archivos: archivos || [], preocupacion: (preocupacion || '').trim() });
+      out = await verificarOferta({ texto: (texto || '').trim(), urls: urls || [], archivos: archivos || [], preocupacion: (preocupacion || '').trim(), categoria });
     } catch (err) {
       if (reservada) await pool.query('UPDATE verificador_concesiones SET usados = usados - 1 WHERE id = $1 AND usados > 0', [reservada]);
       console.error('Error del Verificador:', err.message);

@@ -67,6 +67,9 @@ function estaSuspendido(row) {
 // Verifica el JWT de Supabase, hace upsert defensivo en `perfiles`
 // (por si no existe un trigger de auth.users -> perfiles) y expone req.user.
 async function requireAuth(req, res, next) {
+  // [servicio-externo:inicio]
+  if (req.servicioExterno === true && req.user) return next();
+  // [servicio-externo:fin]
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   if (!token) return res.status(401).json({ ok: false, error: 'Falta token de autenticacion.' });
@@ -126,6 +129,9 @@ function requireModerador(req, res, next) {
 // informacion cuando quien pregunta es admin (ej. incluir borradores en
 // noticias), sin exigir login a los visitantes normales.
 async function tryAuth(req, _res, next) {
+  // [servicio-externo:inicio]
+  if (req.servicioExterno === true && req.user) return next();
+  // [servicio-externo:fin]
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   if (!token) { req.user = null; return next(); }

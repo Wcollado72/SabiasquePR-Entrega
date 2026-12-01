@@ -21,6 +21,7 @@
     clima: 'Clima y Medio Ambiente',
     cultura: 'Cultura',
     ciencia: 'Ciencia',
+    servicios_publicos: 'Servicios públicos',
     'leyes-educativas': 'Leyes educativas',
     'estudiantes-sobresalientes': 'Estudiantes sobresalientes',
     'sistemas-mundiales': 'Sistemas educativos mundiales',
@@ -41,6 +42,7 @@
     ciencia: { src: 'images/categoria-ciencia.webp', alt: 'Ilustración de un microscopio, un átomo y una hebra de ADN, símbolo de la categoría Ciencia' },
     politica: { src: 'images/categoria-politica.webp', alt: 'Ilustración de una balanza frente al Capitolio, símbolo de la categoría Política' },
     clima: { src: 'images/categoria-clima.webp', alt: 'Ilustración de un huracán girando sobre el mapa de Puerto Rico y el Caribe, símbolo de la categoría Clima y Medio Ambiente' },
+    servicios_publicos: { src: 'images/categoria-servicios-publicos.webp', alt: 'Ilustración de un grifo, un poste eléctrico y una antena conectados por líneas, símbolo de la categoría Servicios públicos' },
     cultura: { src: 'images/categoria-cultura.webp', alt: 'Ilustración de un vejigante, un cuatro y una pandereta, símbolo de la categoría Cultura' },
   };
 
@@ -147,12 +149,13 @@
     podcast: 'Podcast', entrevista: 'Entrevista', galeria: 'Galería', opinion: 'Opinión',
     reportaje: 'Reportaje', cronica: 'Crónica', guia: 'Guía', infografia: 'Infografía',
     tutorial: 'Tutorial', documental: 'Documental', columna: 'Columna',
+    explicador: 'Explicador', chequeo: 'Chequeo', datos_interactivos: 'Datos interactivos', boletin: 'Boletín', serie: 'Serie', linea_de_tiempo: 'Línea de tiempo', resena: 'Reseña',
   };
   // Divulgación de IA: política editorial, no requisito legal (ver
   // reference_deploy_setup / project_contenidos_multiformato). "no" queda
   // implícito (sin insignia) para no saturar cada tarjeta con una etiqueta
   // negativa en cada post.
-  const DIVULGACION_IA_LABEL = { parcial: 'Asistencia parcial de IA', generado: 'Generado con IA' };
+  const DIVULGACION_IA_LABEL = { parcial: 'Asistencia parcial de IA', generado: 'Generado con la ayuda de IA' };
   const DIVULGACION_IA_CLASS = { parcial: 'badge-ia-parcial', generado: 'badge-ia-generado' };
   // Divulgacion de uso de IA: la etiqueta (parcial / generado) y los iconos de las herramientas usadas.
   function iaBadgesHtml(item) {
@@ -260,7 +263,7 @@
         media.appendChild(bar);
         return;
       }
-      media.innerHTML = '<iframe class="card-media-frame" src="' + escapeHtml(url) + '?autoplay=1"'
+      media.innerHTML = '<iframe class="card-media-frame" src="' + escapeHtml(url) + '?autoplay=1&cc_load_policy=1&hl=' + (window.SQPR_LANG === 'en' ? 'en' : 'es') + '"'
         + ' title="Reproductor de video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
     });
   }

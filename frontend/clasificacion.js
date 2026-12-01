@@ -9,7 +9,7 @@
 (function () {
   const CATEGORIAS_NOTICIAS = [
     'internacionales', 'crimen', 'salud', 'deportes', 'finanzas', 'tecnologia',
-    'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia',
+    'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia', 'servicios_publicos',
   ];
   const CATEGORIAS_EDUCACION = [
     'leyes-educativas', 'estudiantes-sobresalientes', 'sistemas-mundiales', 'programas-educativos',

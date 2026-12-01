@@ -9,6 +9,10 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // suscribirse, igual que antes con Mailchimp). La llave de Beehiiv vive
 // solo aqui, en el servidor -- nunca llega al navegador.
 router.post('/subscribe', async (req, res) => {
+  // Trampa anti-robots: la casilla «sitio_web» esta oculta; si llega con texto, es un robot. Se responde «ok» sin avisarle y sin llamar a Beehiiv.
+  if (typeof req.body?.sitio_web === 'string' && req.body.sitio_web.trim() !== '') {
+    return res.json({ ok: true });
+  }
   const email = (req.body?.email || '').trim();
   if (!EMAIL_REGEX.test(email)) {
     return res.status(400).json({ ok: false, error: 'Correo electrónico no válido.' });

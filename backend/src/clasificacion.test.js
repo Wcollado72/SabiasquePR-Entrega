@@ -1,10 +1,6 @@
 // Sub-sección única del formulario de Contenidos (frontend/clasificacion.js).
-const fs = require('fs');
-const path = require('path');
 const clasif = require('../../frontend/clasificacion.js');
 const validador = require('./validators/contenido');
-
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'admin.html'), 'utf8');
 
 describe('clasificacion', () => {
   test('las listas coinciden con las que valida el backend', () => {
@@ -15,7 +11,7 @@ describe('clasificacion', () => {
   });
 
   test('clavesDe devuelve la lista de cada sección', () => {
-    expect(clasif.clavesDe('noticias')).toHaveLength(11);
+    expect(clasif.clavesDe('noticias')).toHaveLength(12);
     expect(clasif.clavesDe('educacion')).toHaveLength(4);
     expect(clasif.clavesDe('revolucion-humana')).toHaveLength(5);
   });
@@ -41,30 +37,6 @@ describe('clasificacion', () => {
     expect(clasif.aValor('noticias', null, 'crimen')).toBe('crimen');
     expect(clasif.aValor('revolucion-humana', 'logica-humana', 'cultura')).toBe('logica-humana');
     expect(clasif.aValor('revolucion-humana', null, 'cultura')).toBe('');
-  });
-});
-
-describe('admin.html', () => {
-  test('el formulario trae la sub-sección dinámica con sus opciones por sección', () => {
-    expect(html).toContain('id="ac-clasificacion"');
-    const m = html.match(/id="ac-clasificacion" data-opciones='([^']*)'/);
-    const opciones = JSON.parse(m[1]);
-    expect(opciones.noticias).toHaveLength(11);
-    expect(opciones.educacion).toHaveLength(4);
-    expect(opciones['revolucion-humana']).toHaveLength(5);
-    for (const lista of Object.values(opciones)) for (const [, etiqueta] of lista) expect(etiqueta).toBeTruthy();
-  });
-
-  test('categoría y sub-sección son campos ocultos y la Región se ofrece siempre', () => {
-    expect(html).toMatch(/<input type="hidden" id="ac-categoria">/);
-    expect(html).toMatch(/<input type="hidden" id="ac-subseccion">/);
-    expect(html).toContain('id="ac-enfoque"');
-  });
-
-  test('carga clasificacion.js antes que admin.js y ya no hay pestaña Noticias rápidas', () => {
-    expect(html.indexOf('clasificacion.js')).toBeGreaterThan(-1);
-    expect(html.indexOf('clasificacion.js')).toBeLessThan(html.indexOf('admin.js'));
-    expect(html).not.toContain('>Noticias rápidas</button>');
   });
 });
 

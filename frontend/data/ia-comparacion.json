@@ -1,0 +1,90 @@
+{
+  "fecha": "2026-11-24",
+  "pregunta": "¿Cuál es la población de Puerto Rico según el dato oficial más reciente y de qué año es ese dato?",
+  "costo_total": 0.0831,
+  "verificacion_humana": "Una persona confirmó la cifra y la fecha con el Instituto de Estadísticas de Puerto Rico (3,184,835 al 1 de julio de 2025).",
+  "respuestas": [
+    {
+      "ia": "chatgpt",
+      "nombre": "ChatGPT",
+      "texto": "El dato oficial más reciente es 3,184,835 habitantes, correspondiente al 1 de julio de 2025. Fuente: U.S. Census Bureau, QuickFacts Puerto Rico.",
+      "enlaces": 1
+    },
+    {
+      "ia": "claude",
+      "nombre": "Claude",
+      "texto": "La fuente más reciente es QuickFacts del Censo de EE. UU.\nEstimación de población al 1 de julio de 2025 (V2025): 3,184,835.\nPuerto Rico tiene 3,184,835 habitantes (estimación del 1 de julio de 2025). Fuente: Oficina del Censo de EE. UU. (U.S. Census Bureau), QuickFacts. El último censo decenal (2020) registró 3,285,874.",
+      "enlaces": 0,
+      "aviso": "Claude avisó que no encontró un enlace web para esta respuesta."
+    },
+    {
+      "ia": "gemini",
+      "nombre": "Gemini",
+      "texto": "Según el estimado oficial más reciente de la Oficina del Censo de los Estados Unidos (U.S. Census Bureau), la población residente de Puerto Rico era de 3,184,835 habitantes al 1 de julio de 2025.",
+      "enlaces": 1
+    },
+    {
+      "ia": "perplexity",
+      "nombre": "Perplexity",
+      "texto": "La población de Puerto Rico se estimó en 3.184.835 habitantes al 1 de julio de 2025. Es el dato oficial más reciente, publicado por la Oficina del Censo de EE. UU. y difundido por el Instituto de Estadísticas de Puerto Rico.",
+      "enlaces": 15
+    }
+  ],
+  "hechos": [
+    {
+      "id": "cifra",
+      "titulo": "La cifra",
+      "veredicto": "ok",
+      "coinciden": 4,
+      "total": 4,
+      "texto": "Las 4 dan 3,184,835 habitantes. Perplexity la escribe con puntos (3.184.835), que es solo otra forma de escribir el mismo número."
+    },
+    {
+      "id": "fecha",
+      "titulo": "La fecha del dato",
+      "veredicto": "ok",
+      "coinciden": 4,
+      "total": 4,
+      "texto": "Las 4 dicen 1 de julio de 2025. Coinciden en el número y en la fecha."
+    },
+    {
+      "id": "fuente",
+      "titulo": "La fuente",
+      "veredicto": "parcial",
+      "coinciden": 4,
+      "total": 4,
+      "texto": "Las 4 nombran a la Oficina del Censo de EE. UU. Pero solo 3 dieron un enlace para abrirla; Claude no. Por eso no basta con que coincidan: una persona abrió una fuente oficial y lo confirmó."
+    },
+    {
+      "id": "extra",
+      "titulo": "Un dato que solo una añadió",
+      "veredicto": "parcial",
+      "coinciden": 1,
+      "total": 4,
+      "texto": "Solo Claude añadió la cifra del censo de 2020 (3,285,874). No contradice a las demás: es otro dato. Sin confirmación de las otras tres, lo revisamos aparte antes de usarlo."
+    }
+  ],
+  "marcas": {
+    "cifra": {
+      "chatgpt": "3,184,835 habitantes",
+      "claude": "3,184,835",
+      "gemini": "3,184,835",
+      "perplexity": "3.184.835 habitantes"
+    },
+    "fecha": {
+      "chatgpt": "1 de julio de 2025",
+      "claude": "1 de julio de 2025",
+      "gemini": "1 de julio de 2025",
+      "perplexity": "1 de julio de 2025"
+    },
+    "fuente": {
+      "chatgpt": "U.S. Census Bureau, QuickFacts Puerto Rico",
+      "claude": "Oficina del Censo de EE. UU. (U.S. Census Bureau), QuickFacts",
+      "gemini": "Oficina del Censo de los Estados Unidos (U.S. Census Bureau)",
+      "perplexity": "Oficina del Censo de EE. UU."
+    },
+    "extra": {
+      "claude": "3,285,874"
+    }
+  }
+}

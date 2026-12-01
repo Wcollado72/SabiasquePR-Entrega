@@ -23,15 +23,15 @@ describe('casillas editoriales', () => {
     expect(res.status).toBe(201);
     const [sql, values] = pool.query.mock.calls[1];
     expect(sql).toMatch(/ultima_hora, actualizada, fijada, verificada, sensible/);
-    expect(values).toHaveLength(36);
-    expect(values.slice(-5)).toEqual([false, false, false, false, false]);
+    expect(values).toHaveLength(38);
+    expect(values.slice(-7, -2)).toEqual([false, false, false, false, false]);
   });
 
   test('POST con casillas marcadas las persiste', async () => {
     pool.query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ id: 'x' }] });
     await request(app).post('/api/contenidos').set('x-test-user', ADMIN).send({ ...VALIDO, ultimaHora: true, fijada: true, verificada: true });
     const values = pool.query.mock.calls[1][1];
-    expect(values.slice(-5)).toEqual([true, false, true, true, false]);   // ultima_hora, actualizada, fijada, verificada, sensible
+    expect(values.slice(-7, -2)).toEqual([true, false, true, true, false]);   // ultima_hora, actualizada, fijada, verificada, sensible
   });
 
   test.each(['ultimaHora', 'actualizada', 'fijada', 'verificada', 'sensible'])('400 si «%s» no es verdadero o falso', async (campo) => {
@@ -47,7 +47,7 @@ describe('casillas editoriales', () => {
     const res = await request(app).put('/api/contenidos/a').set('x-test-user', ADMIN).send({ titulo: 'Otro titulo' });
     expect(res.status).toBe(200);
     expect(pool.query.mock.calls[1][0]).toMatch(/ultima_hora=\$32, actualizada=\$33, fijada=\$34, verificada=\$35, sensible=\$36/);
-    expect(pool.query.mock.calls[1][1].slice(-5)).toEqual([true, false, true, false, false]);
+    expect(pool.query.mock.calls[1][1].slice(-7, -2)).toEqual([true, false, true, false, false]);
   });
 
   test('la lista publica pone primero lo fijado', async () => {

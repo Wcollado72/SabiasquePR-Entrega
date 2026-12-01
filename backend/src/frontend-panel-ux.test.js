@@ -1,5 +1,5 @@
-// Arreglos del panel de administracion y del debate (2026-10-23): publicar solo desde el ultimo paso, aviso del
-// campo obligatorio que falta, seleccion visible, traduccion colapsable, y editar / reportar en el debate.
+// Debate (editar y reportar) y verificacion en dos pasos del panel. Los formularios de Contenidos y Productos del
+// panel se retiraron el 2026-11-23 (ahora viven en F.O.B. PR) y sus pruebas se quitaron con ellos.
 const fs = require('fs');
 const path = require('path');
 
@@ -13,96 +13,6 @@ const entre = (texto, inicio) => {
   return texto.slice(a, b);
 };
 const dic = JSON.parse(leer('i18n/en.json'));
-
-describe('Contenidos: publicar solo con los botones («Noticias rápidas» ya no existe)', () => {
-  const html = leer('admin.html');
-
-  test('«AL AIRE» y «Guardar borrador» están en el formulario de Contenidos y Noticias rápidas no existe', () => {
-    expect(html).toContain('id="ac-guardar"');
-    expect(html).toContain('id="ac-borrador"');
-    expect(html).not.toContain('id="an-publicar"');
-    expect(html).not.toContain('id="admin-noticias-form"');
-  });
-
-  test('el botón de Contenidos tampoco envía con Enter', () => {
-    expect(html).toMatch(/<button type="button" class="synth-btn-guardar" id="ac-guardar">/);
-    const form = html.slice(html.indexOf('id="admin-contenidos-form"'), html.indexOf('id="tr-contenido"'));
-    expect(form).not.toMatch(/type="submit"/);
-  });
-
-  test('admin.js decide borrador o publicado según el botón y envía con requestSubmit', () => {
-    const js = leer('admin.js');
-    expect(js).toMatch(/ac-publicado'\)\.checked = publicar/);
-    expect(js).toMatch(/formContenidos\.requestSubmit\(\)/);
-  });
-});
-
-describe('Aviso del campo obligatorio que falta (paneles ocultos)', () => {
-  const codigo = entre(leer('admin.js'), 'aviso-campo-faltante');
-  const fabricar = () => {
-    const llamadas = [];
-    const setStatus = (el, tipo, msg) => llamadas.push({ tipo, msg });
-    const avisar = new Function('setStatus', `${codigo}\nreturn avisarCampoFaltante;`)(setStatus);
-    return { avisar, llamadas };
-  };
-
-  function formFalso(panelOculto) {
-    const panel = { hidden: panelOculto, dataset: { panel: 'multimedia' } };
-    const campo = { id: 'ac-url-portada', closest: () => panel };
-    let escucha;
-    const form = {
-      addEventListener: (tipo, fn, captura) => { if (tipo === 'invalid') escucha = { fn, captura }; },
-      querySelector: (sel) => (sel === 'label[for="ac-url-portada"]' ? { textContent: 'Imagen de portada (ruta o URL)' } : null),
-    };
-    return { form, campo, disparar: () => escucha.fn({ target: campo }), escucha: () => escucha };
-  }
-
-  test('abre el panel que contiene el primer campo inválido y dice cuál falta', () => {
-    const { avisar, llamadas } = fabricar();
-    const f = formFalso(true);
-    const abiertos = [];
-    avisar(f.form, (nombre) => abiertos.push(nombre), {});
-    expect(f.escucha().captura).toBe(true); // "invalid" no burbujea: hay que escucharlo en captura
-    f.disparar();
-    expect(abiertos).toEqual(['multimedia']);
-    expect(llamadas[0]).toEqual({ tipo: 'error', msg: 'Falta completar: Imagen de portada.' });
-  });
-
-  test('si el panel ya está visible no lo vuelve a abrir, pero igual avisa', () => {
-    const { avisar, llamadas } = fabricar();
-    const f = formFalso(false);
-    const abiertos = [];
-    avisar(f.form, (nombre) => abiertos.push(nombre), {});
-    f.disparar();
-    expect(abiertos).toEqual([]);
-    expect(llamadas).toHaveLength(1);
-  });
-
-  test('con varios campos inválidos en la misma validación solo atiende el primero', () => {
-    const { avisar, llamadas } = fabricar();
-    const f = formFalso(true);
-    avisar(f.form, () => {}, {});
-    f.disparar();
-    f.disparar();
-    expect(llamadas).toHaveLength(1);
-  });
-});
-
-describe('Panel de administración: selección visible y traducción', () => {
-  const css = leer('styles.css');
-  test('la selección de texto en los campos del panel no usa el color del ::selection global', () => {
-    expect(css).toMatch(/\.admin-tab-panel input::selection,\s*\.admin-tab-panel textarea::selection\{\s*background:#3b82f6;\s*color:#fff;/);
-  });
-
-  test('la traducción es un bloque colapsable con estado visible', () => {
-    const js = leer('admin.js');
-    expect(js).toContain('<details class="tr-details"');
-    expect(js).toContain('class="tr-chip"');
-    expect(js).not.toContain('🌐');
-    for (const estado of ['Guardada', 'Pendiente', 'Guarda primero']) expect(js).toContain(estado);
-    expect(css).toMatch(/\.tr-chip-ok\{/);
-  });
-});
 
 describe('Debate: editar y reportar', () => {
   const js = leer('debate.js');
@@ -164,40 +74,4 @@ describe('2FA del panel: verifica solo al escribir el sexto dígito', () => {
   test('el campo envía el formulario al completar el código y no si ya se está verificando', () => {
     expect(js).toMatch(/input\.addEventListener\('input', \(\) => \{\s*input\.value = soloDigitos\(input\.value\);\s*if \(codigoCompleto\(input\.value\) && !boton\.disabled\) form\.requestSubmit\(\);/);
   });
-});
-
-describe('Guardado continuo: texto alternativo opcional y formulario que sigue abierto', () => {
-  const js = leer('admin.js');
-  const html = leer('admin.html');
-  const { textoAlternativo, destacadoPermitido } = new Function(`${entre(js, 'guardado-continuo')}\nreturn { textoAlternativo, destacadoPermitido };`)();
-
-  test('el texto alternativo es opcional: vacío se reemplaza por el título', () => {
-    expect(textoAlternativo('', 'Mi título')).toBe('Mi título');
-    expect(textoAlternativo('   ', '  Otro  ')).toBe('Otro');
-    expect(textoAlternativo(' Una foto ', 'Mi título')).toBe('Una foto');
-    expect(textoAlternativo('', 'x'.repeat(300))).toHaveLength(160);
-  });
-
-  test.each(['ac-portada-alt', 'ap-imagen-alt'])('%s ya no es obligatorio y dice que es opcional', (id) => {
-    expect(html).toMatch(new RegExp(`<input type="text" id="${id}">`));
-    expect(html).toContain(`<label for="${id}">Texto alternativo de la imagen (opcional)</label>`);
-  });
-
-  test('un borrador no puede ser la noticia destacada', () => {
-    expect(destacadoPermitido(true, true)).toBe(true);
-    expect(destacadoPermitido(true, false)).toBe(false);
-    expect(destacadoPermitido(false, true)).toBe(false);
-  });
-
-  test('guardar contenido o producto deja el formulario abierto y usa despuesDeGuardar', () => {
-    for (const tipo of ['contenido', 'producto']) expect(js).toContain(`tipo: '${tipo}', pieza: res.${tipo}`);
-    expect(js).not.toMatch(/closeContenidoForm\(\);\s*loadContenidos\(\);/);
-    expect(js).not.toMatch(/closeProductoForm\(\);\s*loadProductos\(\);/);
-    expect(js).toMatch(/botonCerrar\)\.textContent = 'Cerrar'/);
-  });
-
-  test('una traducción sin guardar se guarda junto con la pieza', () => {
-    expect(js).toMatch(/if \(traduccionSinGuardar\[o\.tipo\]\) \{\s*await guardarTraduccion\(o\.tipo\);/);
-  });
-
 });

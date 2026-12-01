@@ -7,7 +7,7 @@ const { pool } = require('../db');
 
 const app = buildApp();
 
-const ADMIN = JSON.stringify({ id: 'admin-1', rol: 'admin' });
+const ADMIN = JSON.stringify({ id: '11111111-1111-4111-8111-111111111111', rol: 'admin' });
 const USUARIO = JSON.stringify({ id: 'user-1', rol: 'usuario' });
 const MODERADOR = JSON.stringify({ id: 'mod-1', rol: 'moderador' });
 
@@ -95,7 +95,7 @@ describe('PUT /api/admin/traducciones/:tipo/:id/:idioma', () => {
     expect(res.body.campos).toEqual({ titulo: 'Hello', parrafos: ['One'] });
     const [sql, params] = pool.query.mock.calls[1];
     expect(sql).toMatch(/ON CONFLICT \(tipo, item_id, idioma\)/);
-    expect(params).toEqual(['noticia', 'a', 'en', JSON.stringify({ titulo: 'Hello', parrafos: ['One'] }), 'admin-1']);
+    expect(params).toEqual(['noticia', 'a', 'en', JSON.stringify({ titulo: 'Hello', parrafos: ['One'] }), '11111111-1111-4111-8111-111111111111']);
   });
 });
 

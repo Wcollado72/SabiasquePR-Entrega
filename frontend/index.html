@@ -22,8 +22,9 @@
   <link rel="preconnect" href="https://www.googletagmanager.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('sqpr-theme')==='dark'?'dark':'light'}catch(e){}</script>
+  <script src="accesibilidad.js"></script>
   <script>try{if(localStorage.getItem('sqpr-lang')==='en'&&!/(^|\/)admin(\.html)?$/.test(location.pathname))document.documentElement.classList.add('i18n-pending')}catch(e){}</script>
   <link rel="alternate" type="application/rss+xml" title="Sabías que PR — Noticias" href="https://sabiasquepr.com/rss.xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -31,17 +32,18 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=ba7617ae">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Sabías que PR","url":"https://sabiasquepr.com","logo":"https://sabiasquepr.com/images/Coqui.webp","sameAs":["https://x.com/SabiasquePR","https://www.instagram.com/SabiasquePR","https://www.youtube.com/@sabiasquePR"],"contactPoint":{"@type":"ContactPoint","email":"contacto@sabiasquepr.com","contactType":"customer service"}}</script>
+  <link rel="stylesheet" href="styles.css?v=b2396900">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Sabías que PR","url":"https://sabiasquepr.com","logo":"https://sabiasquepr.com/images/Coqui.webp","sameAs":["https://x.com/SabiasquePR","https://www.instagram.com/SabiasquePR","https://www.youtube.com/@sabiasquePR"],"contactPoint":{"@type":"ContactPoint","email":"contacto@sabiasquepr.com","contactType":"customer service"},"publishingPrinciples":"https://sabiasquepr.com/como-verificamos.html","ethicsPolicy":"https://sabiasquepr.com/como-verificamos.html"}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5YQT158RHH"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5YQT158RHH');</script>
 </head>
 <body>
   <a href="#main-content" class="skip-nav">Saltar al contenido principal</a>
 
-    <header class="site-header" id="arriba">
+    <div id="arriba"></div>
+    <header class="site-header">
       <div class="site-header-inner">
-        <a class="brand" href="index.html" aria-label="Sabías que PR — Inicio">
+        <a class="brand" href="index.html" aria-label="Sabías que PR BETA — Inicio">
           <img class="brand-mark" src="images/Coqui-sm.webp" alt="" width="32" height="32">
           <span class="brand-name">Sabías que PR</span>
           <span class="beta-badge" title="El sitio sigue en desarrollo activo">BETA</span>
@@ -56,14 +58,14 @@
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
             <li><a href="contacto.html">Quiénes somos</a></li>
             <li><a href="premium.html" class="nav-premium">Apoya el canal</a></li>
           </ul>
         </nav>
         <div class="header-controls">
-          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Cambiar idioma" title="Español / English" aria-pressed="false">
+          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="ES / EN: cambiar idioma" title="Español / English" aria-pressed="false">
             <span data-l="es" class="active">ES</span><span class="lang-sep" aria-hidden="true">/</span><span data-l="en">EN</span>
           </button>
           <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar a modo oscuro">
@@ -73,7 +75,7 @@
             </span>
             <span class="theme-label">Oscuro</span>
           </button>
-          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito" title="Ver carrito de compras">
+          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito, 0 artículos" title="Ver carrito de compras">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
             <span class="cart-count" id="cart-count">0</span>
           </button>
@@ -86,7 +88,7 @@
 
     <div class="page">
 
-    <h1 class="visually-hidden">Sabías que PR — Noticias, Educación e Información</h1>
+    <section aria-labelledby="titulo-pagina"><h1 class="visually-hidden" id="titulo-pagina">Sabías que PR — Noticias, Educación e Información</h1></section>
 
     <main class="main main-home" id="main-content" tabindex="-1">
       
@@ -115,6 +117,7 @@
         <div class="card skeleton-card" aria-hidden="true"><div class="card-media skeleton"></div><div class="skeleton skeleton-line short"></div><div class="skeleton skeleton-line"></div></div>
       </div>
 
+      <div class="home-banda">
       <div class="section-head">
         <h2>Explora</h2>
       </div>
@@ -133,22 +136,28 @@
         </div>
       </div>
 
-      <section class="newsletter">
-        <h3>Recibe nuevo contenido</h3>
-        <p>Déjanos tu correo para avisarte cuando publiquemos nuevas noticias, guías y recursos.</p>
-        <form class="newsletter-form">
-          <label for="home-email" class="visually-hidden">Correo electrónico</label>
-          <input id="home-email" type="email" placeholder="tucorreo@example.com" required autocomplete="email">
-          <button type="submit">Suscribirme</button>
-        </form>
-        <p class="newsletter-status" aria-live="polite"></p>
-      </section>
-
-      <div class="section-head">
-        <h2>Sobre el proyecto</h2>
-        <a href="contacto.html#manifiesto">Leer el manifiesto</a>
+      <div class="home-duo">
+        <section class="home-card home-about-card" aria-labelledby="home-about-titulo">
+          <h2 id="home-about-titulo">Sobre el proyecto</h2>
+          <p>Sabías que PR nació en Puerto Rico para entender mejor el mundo en que vivimos y compartir lo que aprendemos con cualquiera, en cualquier lugar.</p>
+          <p>Aquí encuentras noticias con contexto, lo mejor de la humanidad, educación con datos reales y una Verificadora para revisar una oferta o un mensaje antes de pagar.</p>
+          <p>No te pedimos que pienses como nosotros: te damos lógica, fuentes y foros moderados para que cuestiones, debatas y decidas por ti mismo.</p>
+          <p>Somos claros con lo que hacemos: todo lo creado con inteligencia artificial se avisa, y buscamos que cada dato publicado supere el 95 % de confiabilidad.</p>
+          <a class="home-card-link" href="contacto.html#manifiesto">Leer el manifiesto</a> <a class="home-card-link" href="como-verificamos.html">Cómo verificamos</a>
+        </section>
+        <section class="home-card newsletter" aria-labelledby="home-news-titulo">
+          <h2 id="home-news-titulo">Recibe nuevo contenido</h2>
+          <p>Déjanos tu correo para avisarte cuando publiquemos nuevas noticias, guías y recursos.</p>
+          <form class="newsletter-form">
+            <label for="home-email" class="visually-hidden">Correo electrónico</label>
+            <input id="home-email" type="email" placeholder="tucorreo@example.com" required autocomplete="email">
+            <input type="text" name="sitio_web" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit">Suscribirme</button>
+          </form>
+          <p class="newsletter-status" aria-live="polite"></p>
+        </section>
       </div>
-      <p class="home-about">Un proyecto para entender, cuestionar y mejorar la sociedad en la que vivimos.</p>
+      </div>
     </main>
 
     </div>
@@ -171,7 +180,7 @@
             <img src="images/instagram.webp" alt="Instagram" width="28" height="28" loading="lazy">
           </a>
           <a href="https://www.youtube.com/@sabiasquePR" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="social-youtube">
-            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="5" width="26" height="18" rx="6" fill="#FF0000"/><path d="M11.5 9.7l7.5 4.3-7.5 4.3z" fill="#fff"/></svg>
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#FF0000"/><path d="M11 9.2l8 4.8-8 4.8z" fill="#fff"/></svg>
           </a>
         </div></div>
         </div>
@@ -181,17 +190,18 @@
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
           </ul>
         </nav>
         <nav aria-label="Proyecto">
           <h2 class="footer-h">Proyecto</h2>
           <ul>
-            <li><a href="contacto.html#manifiesto">Manifiesto</a></li>
+            <li><a href="accesibilidad.html">Accesibilidad</a></li>
             <li><a href="details.html">Servicios</a></li>
             <li><a href="premium.html">Apoya el canal</a></li>
-            <li><a href="contacto.html">Quiénes somos</a></li>
+            <li><a href="como-verificamos.html">Cómo verificamos</a></li>
+            <li><a href="contacto.html">Quiénes somos y manifiesto</a></li>
             <li><a href="rss.xml">RSS</a></li>
           </ul>
         </nav>
@@ -200,7 +210,7 @@
           <address>
             <a href="mailto:contacto@sabiasquepr.com">contacto@sabiasquepr.com</a><br>
             (787) 435-8872<br>
-            San Juan, PR 00901
+            PO Box 3, Fajardo, PR 00738-0003
           </address>
         </div>
       </div>
@@ -282,7 +292,7 @@
       apiUrl:      'http://localhost:3000',
       youtubeApiKey: '',
       turnstileSiteKey: '0x4AAAAAAFD1ChRrVsC9PVWd',
-      i18nVersion: '627a3724'
+      i18nVersion: 'cba1896d'
     };
   </script>
   <script src="i18n.js"></script>

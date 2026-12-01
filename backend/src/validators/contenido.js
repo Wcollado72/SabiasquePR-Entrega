@@ -7,12 +7,13 @@ const CASILLAS = ['ultimaHora', 'actualizada', 'fijada', 'verificada', 'sensible
 const TIPOS_VALIDOS = ['video', 'ensayo', 'noticia', 'lectura_corta', 'audio', 'foto'];
 const CATEGORIAS_VALIDAS = [
   'internacionales', 'crimen', 'salud', 'deportes',
-  'finanzas', 'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia',
+  'finanzas', 'tecnologia', 'descubrimientos', 'politica', 'clima', 'cultura', 'ciencia', 'servicios_publicos',
   'leyes-educativas', 'estudiantes-sobresalientes', 'sistemas-mundiales', 'programas-educativos',
 ];
 const SUBFORMATOS_VALIDOS = [
   'podcast', 'entrevista', 'galeria', 'opinion', 'reportaje',
   'cronica', 'guia', 'infografia', 'tutorial', 'documental', 'columna',
+  'explicador', 'chequeo', 'datos_interactivos', 'boletin', 'serie', 'linea_de_tiempo', 'resena',
 ];
 const DIVULGACION_IA_VALIDAS = ['no', 'parcial', 'generado'];
 const IDIOMAS_ORIGINAL_VALIDOS = ['es', 'en'];
@@ -62,6 +63,12 @@ function validateContenido(body, { partial = false } = {}) {
   }
   if (body.citaFechaAcceso !== undefined && body.citaFechaAcceso !== null && Number.isNaN(Date.parse(body.citaFechaAcceso))) {
     errors.push('La fecha de acceso de la cita no es valida.');
+  }
+  if (body.transcripcion !== undefined && body.transcripcion !== null && (typeof body.transcripcion !== 'string' || body.transcripcion.length > 100000)) {
+    errors.push('La transcripcion debe ser texto de hasta 100000 caracteres.');
+  }
+  if (body.subtitulosUrl !== undefined && body.subtitulosUrl !== null && (typeof body.subtitulosUrl !== 'string' || !/^(https:\/\/|\/)[^\s]+\.vtt(\?[^\s]*)?$/i.test(body.subtitulosUrl))) {
+    errors.push('El archivo de subtitulos debe ser un enlace https o una ruta del sitio que termine en .vtt.');
   }
   if (body.titulo !== undefined && body.titulo.trim().length < 3) {
     errors.push('El titulo debe tener al menos 3 caracteres.');

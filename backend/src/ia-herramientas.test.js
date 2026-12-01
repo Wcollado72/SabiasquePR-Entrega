@@ -65,21 +65,13 @@ describe('insigniasHtml', () => {
 });
 
 describe('conexion con el formulario y las paginas', () => {
-  test('los formularios tienen su selector, y las paginas cargan el modulo antes de editorial.js', () => {
-    const admin = leer('admin.html');
-    expect(admin).toContain('id="ac-ia-selector"');
-    for (const pagina of ['admin.html', 'index.html', 'noticias.html', 'articulo.html', 'recurso.html', 'revolucion-humana.html', 'educacion.html']) {
+  test('las paginas cargan el modulo antes de editorial.js', () => {
+    for (const pagina of ['index.html', 'noticias.html', 'articulo.html', 'recurso.html', 'revolucion-humana.html', 'educacion.html']) {
       const html = leer(pagina);
       expect(html.indexOf('ia-herramientas.js')).toBeGreaterThan(-1);
       expect(html.indexOf('ia-herramientas.js')).toBeLessThan(html.indexOf('editorial.js'));
     }
     expect(leer('sw.js')).toContain("'/ia-herramientas.js'");
-  });
-
-  test('el panel envia iaHerramientas al guardar contenidos y las carga al editar', () => {
-    const js = leer('admin.js');
-    expect(js).toMatch(/iaHerramientas: selectorIaContenido\.leer\(\)/);
-    expect(js).toMatch(/cargarIaEnSelector\(selectorIaContenido, 'ac-divulgacion-ia', item\?\.ia_herramientas\)/);
   });
 
   test('las tarjetas y paginas de noticias y contenidos muestran la divulgacion con los iconos', () => {

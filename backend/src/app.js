@@ -8,6 +8,8 @@ const { enviarError500 } = require('./util/errores');
 const foroRoutes = require('./routes/foro');
 const rssRoutes = require('./routes/rss');
 const contenidosRoutes = require('./routes/contenidos');
+const fobBorradoresRoutes = require('./routes/fobBorradores');
+const fobGestionRoutes = require('./routes/fobGestion');
 const productosRoutes = require('./routes/productos');
 const stripeRoutes = require('./routes/stripe');
 const stripeWebhookRoutes = require('./routes/stripeWebhook');
@@ -103,11 +105,19 @@ function buildApp() {
       message: { ok: false, error: 'Demasiadas publicaciones en poco tiempo. Espera unos minutos.' },
     });
     app.use('/api/foro', escrituraLimiter);
+    app.use('/api/fob', escrituraLimiter);
     app.use('/api/comentarios', escrituraLimiter);
     app.use('/api/reportes', escrituraLimiter);
     // Publica y sin sesion (cualquiera puede suscribirse, no solo cuentas
     // logueadas) -- mas expuesta a spam que las de arriba, mismo limite.
-    app.use('/api/newsletter', escrituraLimiter);
+    app.use('/api/newsletter', rateLimit({
+      windowMs: 60 * 60 * 1000,
+      max: 5,
+      standardHeaders: true,
+      legacyHeaders: false,
+      skip: (req) => req.method !== 'POST',
+      message: { ok: false, error: 'Demasiados intentos de suscripción. Intenta más tarde.' },
+    }));
   }
 
   app.get('/api/health', async (_req, res) => {
@@ -136,6 +146,9 @@ function buildApp() {
   app.use('/api/foro', foroRoutes);
   app.use('/rss.xml', rssRoutes);
   app.use('/api/contenidos', contenidosRoutes);
+  // Puerta de el panel externo para dejar BORRADORES (apagada hasta que exista FOB_SERVICE_KEY_SHA256; ver routes/fobBorradores.js).
+  app.use('/api/fob/gestion', fobGestionRoutes);
+  app.use('/api/fob', fobBorradoresRoutes);
   app.use('/api/productos', productosRoutes);
   app.use('/api/stripe', stripeRoutes);
   app.use('/api/verificador', verificadorRoutes);

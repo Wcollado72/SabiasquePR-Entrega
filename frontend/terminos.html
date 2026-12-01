@@ -22,8 +22,9 @@
   <link rel="preconnect" href="https://www.googletagmanager.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('sqpr-theme')==='dark'?'dark':'light'}catch(e){}</script>
+  <script src="accesibilidad.js"></script>
   <script>try{if(localStorage.getItem('sqpr-lang')==='en'&&!/(^|\/)admin(\.html)?$/.test(location.pathname))document.documentElement.classList.add('i18n-pending')}catch(e){}</script>
   <link rel="alternate" type="application/rss+xml" title="Sabías que PR — Noticias" href="https://sabiasquepr.com/rss.xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -31,7 +32,7 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=ba7617ae">
+  <link rel="stylesheet" href="styles.css?v=b2396900">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Sabías que PR — Términos y Condiciones","description":"Términos y condiciones de uso del sitio Sabías que PR.","url":"https://sabiasquepr.com/terminos.html","publisher":{"@type":"Organization","name":"Sabías que PR","url":"https://sabiasquepr.com","logo":{"@type":"ImageObject","url":"https://sabiasquepr.com/images/Coqui.webp"}}}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5YQT158RHH"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5YQT158RHH');</script>
@@ -39,9 +40,10 @@
 <body>
   <a href="#main-content" class="skip-nav">Saltar al contenido principal</a>
 
-    <header class="site-header" id="arriba">
+    <div id="arriba"></div>
+    <header class="site-header">
       <div class="site-header-inner">
-        <a class="brand" href="index.html" aria-label="Sabías que PR — Inicio">
+        <a class="brand" href="index.html" aria-label="Sabías que PR BETA — Inicio">
           <img class="brand-mark" src="images/Coqui-sm.webp" alt="" width="32" height="32">
           <span class="brand-name">Sabías que PR</span>
           <span class="beta-badge" title="El sitio sigue en desarrollo activo">BETA</span>
@@ -56,14 +58,14 @@
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
             <li><a href="contacto.html">Quiénes somos</a></li>
             <li><a href="premium.html" class="nav-premium">Apoya el canal</a></li>
           </ul>
         </nav>
         <div class="header-controls">
-          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Cambiar idioma" title="Español / English" aria-pressed="false">
+          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="ES / EN: cambiar idioma" title="Español / English" aria-pressed="false">
             <span data-l="es" class="active">ES</span><span class="lang-sep" aria-hidden="true">/</span><span data-l="en">EN</span>
           </button>
           <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar a modo oscuro">
@@ -73,7 +75,7 @@
             </span>
             <span class="theme-label">Oscuro</span>
           </button>
-          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito" title="Ver carrito de compras">
+          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito, 0 artículos" title="Ver carrito de compras">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
             <span class="cart-count" id="cart-count">0</span>
           </button>
@@ -86,10 +88,10 @@
 
     <div class="page">
 
-    <section class="hero">
+    <section class="hero" aria-labelledby="titulo-pagina">
       <div class="hero-content">
         
-        <h1>Términos y Condiciones</h1>
+        <h1 id="titulo-pagina">Términos y Condiciones</h1>
         <p>Reglas de uso del sitio y de la tienda oficial.</p>
         <div class="hero-buttons"><a href="index.html" class="btn btn-alt">← Volver al inicio</a></div>
       </div>
@@ -100,35 +102,35 @@
       <section class="box box-blog contact-box">
         <p><em>Última actualización: 14 de noviembre de 2026</em></p>
 
-        <h3>1. Aceptación de los términos</h3>
+        <h2>1. Aceptación de los términos</h2>
         <p>Al usar este sitio aceptas estos términos. Si no estás de acuerdo, te pedimos no utilizar el sitio.</p>
 
-        <h3>2. Uso del contenido</h3>
+        <h2>2. Uso del contenido</h2>
         <p>Los artículos, imágenes y análisis publicados son propiedad de Sabías que PR o de sus fuentes originales (NASA, Reuters y otras fuentes públicas citadas). Parte del código y las imágenes del sitio fueron generados con asistencia de Inteligencia Artificial. Puedes compartir enlaces a nuestro contenido, pero no reproducirlo comercialmente sin permiso escrito.</p>
 
-        <h3>3. Cuentas de usuario</h3>
+        <h2>3. Cuentas de usuario</h2>
         <p>Eres responsable de mantener la confidencialidad de tu contraseña y de toda actividad realizada en tu cuenta.</p>
 
-        <h3>4. Tienda y pagos</h3>
+        <h2>4. Tienda y pagos</h2>
         <p>Los pagos de la tienda y los aportes de apoyo se procesan a través de Stripe. Los precios están en dólares estadounidenses. Para reclamos, cambios o reembolsos, escríbenos a <a href="mailto:contacto@sabiasquepr.com">contacto@sabiasquepr.com</a>.</p>
 
-        <h3>5. Apoyo voluntario al canal</h3>
+        <h2>5. Apoyo voluntario al canal</h2>
         <p>Puedes apoyar a Sabías que PR con aportaciones voluntarias, mensuales o únicas, procesadas por Stripe. Solo pueden aportar personas mayores de 18 años. Las aportaciones no son donaciones deducibles de impuestos y no crean ningún derecho de propiedad, participación ni reembolso sobre el proyecto. El apoyo mensual otorga la insignia "Colaborador" y un límite ampliado de 1000 palabras en tus publicaciones del foro mientras el apoyo esté activo; el apoyo único no otorga beneficios. Puedes cancelar el apoyo mensual en cualquier momento; los cargos ya procesados no son reembolsables, salvo error nuestro o cargo no autorizado. Podemos modificar o retirar estos beneficios avisándolo en el sitio.</p>
 
-        <h3>6. Conducta del usuario</h3>
+        <h2>6. Conducta del usuario</h2>
         <p>No está permitido usar el sitio para difundir contenido difamatorio, ilegal o que infrinja derechos de terceros.</p>
         <p>Reglas de la comunidad: respetamos la libre expresión, incluidas las opiniones críticas o incómodas sobre ideas, instituciones o grupos. No se permite amenazar a una persona concreta, acosarla ni contactar a menores con intención de hacerles daño.</p>
         <p>Moderación: si un mensaje parece una amenaza directa o pone en riesgo a alguien, podemos ocultarlo (no lo borramos), suspender la cuenta de quien lo escribió mientras lo revisamos y, para proteger a la persona amenazada, restringir temporalmente su cuenta (puede leer y reportar, pero no publicar). Una persona revisa cada caso; las herramientas automáticas ayudan a detectar y pueden equivocarse.</p>
         <p>Apelaciones: si crees que hubo un error, escríbenos a <a href="mailto:contacto@sabiasquepr.com">contacto@sabiasquepr.com</a> con el asunto «Apelación» y cuéntanos qué pasó. Revisamos cada apelación y te respondemos por correo.</p>
         <p>Seguridad de menores: para publicar en el sitio hay que tener 13 años o más. Si alguien reporta o descubrimos material de explotación sexual infantil, lo reportamos al Centro Nacional para Niños Desaparecidos y Explotados (NCMEC), como exige la ley de Estados Unidos.</p>
 
-        <h3>7. Limitación de responsabilidad</h3>
+        <h2>7. Limitación de responsabilidad</h2>
         <p>El contenido informativo se ofrece "tal cual", con fines educativos y de divulgación. Sabías que PR no garantiza la exactitud absoluta de análisis u opiniones y no se hace responsable por decisiones tomadas con base en el contenido del sitio.</p>
 
-        <h3>8. Cambios a estos términos</h3>
+        <h2>8. Cambios a estos términos</h2>
         <p>Podemos actualizar estos términos ocasionalmente. La fecha de "última actualización" indica la versión vigente.</p>
 
-        <h3>9. Ley aplicable</h3>
+        <h2>9. Ley aplicable</h2>
         <p>Estos términos se rigen por las leyes de Puerto Rico.</p>
       </section>
     </main>
@@ -153,7 +155,7 @@
             <img src="images/instagram.webp" alt="Instagram" width="28" height="28" loading="lazy">
           </a>
           <a href="https://www.youtube.com/@sabiasquePR" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="social-youtube">
-            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="5" width="26" height="18" rx="6" fill="#FF0000"/><path d="M11.5 9.7l7.5 4.3-7.5 4.3z" fill="#fff"/></svg>
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#FF0000"/><path d="M11 9.2l8 4.8-8 4.8z" fill="#fff"/></svg>
           </a>
         </div></div>
         </div>
@@ -163,17 +165,18 @@
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
           </ul>
         </nav>
         <nav aria-label="Proyecto">
           <h2 class="footer-h">Proyecto</h2>
           <ul>
-            <li><a href="contacto.html#manifiesto">Manifiesto</a></li>
+            <li><a href="accesibilidad.html">Accesibilidad</a></li>
             <li><a href="details.html">Servicios</a></li>
             <li><a href="premium.html">Apoya el canal</a></li>
-            <li><a href="contacto.html">Quiénes somos</a></li>
+            <li><a href="como-verificamos.html">Cómo verificamos</a></li>
+            <li><a href="contacto.html">Quiénes somos y manifiesto</a></li>
             <li><a href="rss.xml">RSS</a></li>
           </ul>
         </nav>
@@ -182,7 +185,7 @@
           <address>
             <a href="mailto:contacto@sabiasquepr.com">contacto@sabiasquepr.com</a><br>
             (787) 435-8872<br>
-            San Juan, PR 00901
+            PO Box 3, Fajardo, PR 00738-0003
           </address>
         </div>
       </div>
@@ -264,7 +267,7 @@
       apiUrl:      'http://localhost:3000',
       youtubeApiKey: '',
       turnstileSiteKey: '0x4AAAAAAFD1ChRrVsC9PVWd',
-      i18nVersion: '627a3724'
+      i18nVersion: 'cba1896d'
     };
   </script>
   <script src="i18n.js"></script>

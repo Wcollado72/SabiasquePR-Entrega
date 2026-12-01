@@ -15,7 +15,9 @@ const SITE = {
   name:            'Sabías que PR',
   email:           'contacto@sabiasquepr.com',
   phone:           '(787) 435-8872',
-  location:        'San Juan, PR 00901',
+  location:        'PO Box 3, Fajardo, PR 00738-0003',
+  // Variación aceptada por USPS para envíos de mensajería (no entregan en PO Box): 113 Calle Garrido Morales W, Unit 3, Fajardo, PR 00738
+  locationCalle:   '113 Calle Garrido Morales W, Unit 3, Fajardo, PR 00738',
   ogImage:         'https://sabiasquepr.com/images/portada-social.webp',
 
   // ── Backend API (foro) ───────────────────────────────────
@@ -76,6 +78,7 @@ const SITE = {
 // ── CONTENIDO DESDE CMS JSON ────────────────────────────────
 // Fecha que muestran Terminos y Privacidad. NO usar new Date(): cada deploy re-fecharia
 // textos legales que no cambiaron. Actualizar a mano SOLO cuando cambie el texto legal.
+const ACCESIBILIDAD_ACTUALIZADO = '22 de noviembre de 2026';
 const LEGAL_ACTUALIZADO = '14 de noviembre de 2026'; // Apoyo voluntario (Terminos secc. 5 y Privacidad): verificar que coincida con el dia de publicacion
 
 
@@ -119,7 +122,7 @@ function optionsHtml(map, { includeEmpty } = {}) {
 const CATEGORIAS_NOTICIAS_FILTRO = {
   internacionales: 'Internacionales', crimen: 'Crimen', salud: 'Salud',
   deportes: 'Deportes', finanzas: 'Finanzas', tecnologia: 'Tecnología', descubrimientos: 'Descubrimientos',
-  politica: 'Política', clima: 'Clima y Medio Ambiente', cultura: 'Cultura', ciencia: 'Ciencia',
+  politica: 'Política', clima: 'Clima y Medio Ambiente', cultura: 'Cultura', ciencia: 'Ciencia', servicios_publicos: 'Servicios públicos',
 };
 // Mapa completo de etiquetas (Noticias + Educacion) -- lo usan el badge de
 // las tarjetas y el <select> de categoria del panel de admin.
@@ -135,6 +138,7 @@ const SUBFORMATOS = {
   podcast: 'Podcast', entrevista: 'Entrevista', galeria: 'Galería', opinion: 'Opinión',
   reportaje: 'Reportaje', cronica: 'Crónica', guia: 'Guía', infografia: 'Infografía',
   tutorial: 'Tutorial', documental: 'Documental', columna: 'Columna',
+    explicador: 'Explicador', chequeo: 'Chequeo', datos_interactivos: 'Datos interactivos', boletin: 'Boletín', serie: 'Serie', linea_de_tiempo: 'Línea de tiempo', resena: 'Reseña',
 };
 const DIVULGACION_IA = {
   no: 'No se usó IA', parcial: 'Asistencia parcial de IA', generado: 'Generado principalmente con IA',
@@ -185,8 +189,11 @@ const ENFOQUES = {
 // Botones de filtro por categoría de Noticias. Sin "Todas" (2026-10-03): son interruptores -- pulsar activa,
 // pulsar otra vez desactiva, y ninguna queda activa al entrar (ver noticias.js). "General" ya no existe como
 // categoría. Educación usa sus 4 categorías propias (ver EDUCACION_CATEGORIA_FILTRO).
+const IMAGEN_CATEGORIA = { ciencia: 'ciencia', clima: 'clima', crimen: 'crimenes', cultura: 'cultura', deportes: 'deportes',
+  descubrimientos: 'descubrimientos', finanzas: 'finanzas', politica: 'politica', salud: 'salud', tecnologia: 'tecnologia', servicios_publicos: 'servicios-publicos' };
 const CATEGORIA_FILTER_BUTTONS = sortLabelEntries(CATEGORIAS_NOTICIAS_FILTRO)
-  .map(([v, l]) => `        <button type="button" class="foro-filter-btn" aria-pressed="false" data-categoria="${v}">${l}</button>`).join('\n');
+  .filter(([v]) => IMAGEN_CATEGORIA[v])   // «Internacionales» ya es una región (botón con su bandera), no se repite como categoría
+  .map(([v, l]) => `        <button type="button" class="foro-filter-btn cat-tile" aria-pressed="false" data-categoria="${v}" style="--cat-img:url('images/categoria-${IMAGEN_CATEGORIA[v]}.webp')"><span>${l}</span></button>`).join('\n');
 
 // Fila de botones de filtro (misma apariencia que la de regiones de Revolucion Humana): el
 // primero queda activo. `param` es el nombre del filtro y del atributo data-* de cada boton.
@@ -196,11 +203,18 @@ function filaFiltros({ id, param, etiqueta, entradas }) {
   return `<nav class="foro-filters foro-filters-sub" id="${id}" data-filter-param="${param}" aria-label="${etiqueta}">\n${botones}\n      </nav>`;
 }
 
-// Noticias: botones de region (Puerto Rico activo por defecto), debajo de los de categoria.
-const NOTICIAS_REGION_FILTRO = filaFiltros({
-  id: 'noticias-enfoque-filter', param: 'enfoque', etiqueta: 'Filtrar por región',
-  entradas: Object.entries(ENFOQUES),
-});
+// Noticias: botones de region con su bandera de fondo (Puerto Rico activo por defecto), a la derecha del titulo.
+// Hispanoamerica no tiene una bandera unica: usa un mosaico de tres banderas; Internacionales, un globo.
+const BANDERAS_SVG = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="bd-puerto-rico" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="220" height="84" fill="#fff"/><rect width="220" height="16.8" fill="#ED0000"/><rect y="33.6" width="220" height="16.8" fill="#ED0000"/><rect y="67.2" width="220" height="16.8" fill="#ED0000"/><polygon points="0,0 96,42 0,84" fill="#0050F0"/><polygon points="32.0,25.0 35.8,36.7 48.2,36.7 38.2,44.0 42.0,55.8 32.0,48.5 22.0,55.8 25.8,44.0 15.8,36.7 28.2,36.7" fill="#fff"/></symbol>
+<symbol id="bd-estados-unidos" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="220" height="84" fill="#fff"/><rect y="0.0" width="220" height="6.46" fill="#B22234"/><rect y="12.9" width="220" height="6.46" fill="#B22234"/><rect y="25.8" width="220" height="6.46" fill="#B22234"/><rect y="38.8" width="220" height="6.46" fill="#B22234"/><rect y="51.7" width="220" height="6.46" fill="#B22234"/><rect y="64.6" width="220" height="6.46" fill="#B22234"/><rect y="77.5" width="220" height="6.46" fill="#B22234"/><rect width="118" height="45.2" fill="#3C3B6E"/><polygon points="14.0,1.8 14.9,4.7 18.0,4.7 15.5,6.5 16.5,9.4 14.0,7.6 11.5,9.4 12.5,6.5 10.0,4.7 13.1,4.7" fill="#fff"/><polygon points="32.0,1.8 32.9,4.7 36.0,4.7 33.5,6.5 34.5,9.4 32.0,7.6 29.5,9.4 30.5,6.5 28.0,4.7 31.1,4.7" fill="#fff"/><polygon points="50.0,1.8 50.9,4.7 54.0,4.7 51.5,6.5 52.5,9.4 50.0,7.6 47.5,9.4 48.5,6.5 46.0,4.7 49.1,4.7" fill="#fff"/><polygon points="68.0,1.8 68.9,4.7 72.0,4.7 69.5,6.5 70.5,9.4 68.0,7.6 65.5,9.4 66.5,6.5 64.0,4.7 67.1,4.7" fill="#fff"/><polygon points="86.0,1.8 86.9,4.7 90.0,4.7 87.5,6.5 88.5,9.4 86.0,7.6 83.5,9.4 84.5,6.5 82.0,4.7 85.1,4.7" fill="#fff"/><polygon points="104.0,1.8 104.9,4.7 108.0,4.7 105.5,6.5 106.5,9.4 104.0,7.6 101.5,9.4 102.5,6.5 100.0,4.7 103.1,4.7" fill="#fff"/><polygon points="23.0,10.8 23.9,13.7 27.0,13.7 24.5,15.5 25.5,18.4 23.0,16.6 20.5,18.4 21.5,15.5 19.0,13.7 22.1,13.7" fill="#fff"/><polygon points="41.0,10.8 41.9,13.7 45.0,13.7 42.5,15.5 43.5,18.4 41.0,16.6 38.5,18.4 39.5,15.5 37.0,13.7 40.1,13.7" fill="#fff"/><polygon points="59.0,10.8 59.9,13.7 63.0,13.7 60.5,15.5 61.5,18.4 59.0,16.6 56.5,18.4 57.5,15.5 55.0,13.7 58.1,13.7" fill="#fff"/><polygon points="77.0,10.8 77.9,13.7 81.0,13.7 78.5,15.5 79.5,18.4 77.0,16.6 74.5,18.4 75.5,15.5 73.0,13.7 76.1,13.7" fill="#fff"/><polygon points="95.0,10.8 95.9,13.7 99.0,13.7 96.5,15.5 97.5,18.4 95.0,16.6 92.5,18.4 93.5,15.5 91.0,13.7 94.1,13.7" fill="#fff"/><polygon points="14.0,19.8 14.9,22.7 18.0,22.7 15.5,24.5 16.5,27.4 14.0,25.6 11.5,27.4 12.5,24.5 10.0,22.7 13.1,22.7" fill="#fff"/><polygon points="32.0,19.8 32.9,22.7 36.0,22.7 33.5,24.5 34.5,27.4 32.0,25.6 29.5,27.4 30.5,24.5 28.0,22.7 31.1,22.7" fill="#fff"/><polygon points="50.0,19.8 50.9,22.7 54.0,22.7 51.5,24.5 52.5,27.4 50.0,25.6 47.5,27.4 48.5,24.5 46.0,22.7 49.1,22.7" fill="#fff"/><polygon points="68.0,19.8 68.9,22.7 72.0,22.7 69.5,24.5 70.5,27.4 68.0,25.6 65.5,27.4 66.5,24.5 64.0,22.7 67.1,22.7" fill="#fff"/><polygon points="86.0,19.8 86.9,22.7 90.0,22.7 87.5,24.5 88.5,27.4 86.0,25.6 83.5,27.4 84.5,24.5 82.0,22.7 85.1,22.7" fill="#fff"/><polygon points="104.0,19.8 104.9,22.7 108.0,22.7 105.5,24.5 106.5,27.4 104.0,25.6 101.5,27.4 102.5,24.5 100.0,22.7 103.1,22.7" fill="#fff"/><polygon points="23.0,28.8 23.9,31.7 27.0,31.7 24.5,33.5 25.5,36.4 23.0,34.6 20.5,36.4 21.5,33.5 19.0,31.7 22.1,31.7" fill="#fff"/><polygon points="41.0,28.8 41.9,31.7 45.0,31.7 42.5,33.5 43.5,36.4 41.0,34.6 38.5,36.4 39.5,33.5 37.0,31.7 40.1,31.7" fill="#fff"/><polygon points="59.0,28.8 59.9,31.7 63.0,31.7 60.5,33.5 61.5,36.4 59.0,34.6 56.5,36.4 57.5,33.5 55.0,31.7 58.1,31.7" fill="#fff"/><polygon points="77.0,28.8 77.9,31.7 81.0,31.7 78.5,33.5 79.5,36.4 77.0,34.6 74.5,36.4 75.5,33.5 73.0,31.7 76.1,31.7" fill="#fff"/><polygon points="95.0,28.8 95.9,31.7 99.0,31.7 96.5,33.5 97.5,36.4 95.0,34.6 92.5,36.4 93.5,33.5 91.0,31.7 94.1,31.7" fill="#fff"/><polygon points="14.0,37.8 14.9,40.7 18.0,40.7 15.5,42.5 16.5,45.4 14.0,43.6 11.5,45.4 12.5,42.5 10.0,40.7 13.1,40.7" fill="#fff"/><polygon points="32.0,37.8 32.9,40.7 36.0,40.7 33.5,42.5 34.5,45.4 32.0,43.6 29.5,45.4 30.5,42.5 28.0,40.7 31.1,40.7" fill="#fff"/><polygon points="50.0,37.8 50.9,40.7 54.0,40.7 51.5,42.5 52.5,45.4 50.0,43.6 47.5,45.4 48.5,42.5 46.0,40.7 49.1,40.7" fill="#fff"/><polygon points="68.0,37.8 68.9,40.7 72.0,40.7 69.5,42.5 70.5,45.4 68.0,43.6 65.5,45.4 66.5,42.5 64.0,40.7 67.1,40.7" fill="#fff"/><polygon points="86.0,37.8 86.9,40.7 90.0,40.7 87.5,42.5 88.5,45.4 86.0,43.6 83.5,45.4 84.5,42.5 82.0,40.7 85.1,40.7" fill="#fff"/><polygon points="104.0,37.8 104.9,40.7 108.0,40.7 105.5,42.5 106.5,45.4 104.0,43.6 101.5,45.4 102.5,42.5 100.0,40.7 103.1,40.7" fill="#fff"/></symbol>
+<symbol id="bd-hispanoamerica" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="24.5" height="84" fill="#006847"/><rect x="24.5" width="24.5" height="84" fill="#fff"/><rect x="49" width="24.5" height="84" fill="#CE1126"/><rect x="73.5" width="73.5" height="42" fill="#FCD116"/><rect x="73.5" y="42" width="73.5" height="21" fill="#003893"/><rect x="73.5" y="63" width="73.5" height="21" fill="#CE1126"/><rect x="147" width="73" height="42" fill="#FFDD00"/><rect x="147" y="42" width="73" height="21" fill="#034EA2"/><rect x="147" y="63" width="73" height="21" fill="#ED1C24"/></symbol>
+<symbol id="bd-internacionales" viewBox="0 0 220 84" preserveAspectRatio="none"><rect width="220" height="84" fill="#009EDB"/><g fill="none" stroke="#fff" stroke-width="3"><circle cx="110" cy="42" r="30"/><ellipse cx="110" cy="42" rx="12" ry="30"/><line x1="80" y1="42" x2="140" y2="42"/><path d="M75 16 Q60 42 75 68 M145 16 Q160 42 145 68"/></g></symbol>
+</defs></svg>`;
+const NOTICIAS_REGION_FILTRO = `<nav class="noticias-regiones" id="noticias-enfoque-filter" data-filter-param="enfoque" aria-label="Filtrar por región">
+        ${BANDERAS_SVG}
+${Object.entries(ENFOQUES).map(([v, l], i) => `        <button type="button" class="foro-filter-btn region-btn${i === 0 ? ' active' : ''}" aria-pressed="${i === 0}" data-enfoque="${v}"><svg class="region-bandera" aria-hidden="true" focusable="false"><use href="#bd-${v}"/></svg><span>${l}</span></button>`).join('\n')}
+      </nav>`;
 // Educacion: sus 4 categorias propias (el primero activo) y, aparte, la region (2026-10-20).
 const EDUCACION_CATEGORIA_FILTRO = filaFiltros({
   id: 'edu-categoria-filter', param: 'categoria', etiqueta: 'Filtrar por tema',
@@ -214,6 +228,23 @@ const EDUCACION_REGION_FILTRO = filaFiltros({
   entradas: [['', 'Todas'], ...Object.entries(ENFOQUES)],
 }).replace('data-filter-param="enfoque"', 'data-filter-param="enfoque" data-local data-sin-reinicio');
 
+// Educación con el estilo de Noticias (2026-11-25, William): los mismos botones de región con bandera y temas en mosaico.
+// Cada tema tiene su propio mosaico (images/categoria-edu-*.webp).
+const EDUCACION_REGION_NOTICIAS = NOTICIAS_REGION_FILTRO
+  .replace('id="noticias-enfoque-filter"', 'id="edu-enfoque-filter"')
+  .replace('data-filter-param="enfoque"', 'data-filter-param="enfoque" data-local data-sin-reinicio');
+const EDUCACION_TEMAS_IMAGEN = { 'estudiantes-sobresalientes': 'edu-estudiantes', 'leyes-educativas': 'edu-leyes', 'programas-educativos': 'edu-programas', 'sistemas-mundiales': 'edu-sistemas' };
+const EDUCACION_TEMAS_TILES = Object.entries(EDUCACION_TEMAS_IMAGEN).map(([v, img], i) =>
+  `        <button type="button" class="foro-filter-btn cat-tile${i === 0 ? ' active' : ''}" aria-pressed="${i === 0}" data-categoria="${v}" style="--cat-img:url('images/categoria-${img}.webp')"><span>${CATEGORIAS[v]}</span></button>`).join('\n');
+
+// Revolución Humana con el estilo de Noticias (2026-11-25, William): región con bandera y las 4 secciones en mosaico.
+const RH_REGION_NOTICIAS = NOTICIAS_REGION_FILTRO
+  .replace('id="noticias-enfoque-filter"', 'id="rh-enfoque-filter"')
+  .replace('data-filter-param="enfoque"', 'data-filter-param="enfoque" data-local data-sin-reinicio');
+const RH_SECCIONES_IMAGEN = { 'corrupcion-humana': 'rh-corrupcion', 'ilogica-humana': 'rh-ilogica', 'logica-humana': 'rh-logica', 'nuevos-humanos': 'rh-nuevos' };
+const RH_SECCIONES_TILES = Object.entries(RH_SECCIONES_IMAGEN).map(([v, img]) =>
+  `        <button type="button" class="foro-filter-btn cat-tile${v === 'nuevos-humanos' ? ' active' : ''}" aria-pressed="${v === 'nuevos-humanos'}" data-subseccion="${v}" style="--cat-img:url('images/categoria-${img}.webp')"><span>${SUBSECCIONES[v]}</span></button>`).join(String.fromCharCode(10));
+
 const SOCIAL_ICONS = `
         <div class="social-links">
           <a href="https://x.com/SabiasquePR" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
@@ -223,7 +254,7 @@ const SOCIAL_ICONS = `
             <img src="images/instagram.webp" alt="Instagram" width="28" height="28" loading="lazy">
           </a>
           <a href="https://www.youtube.com/@sabiasquePR" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="social-youtube">
-            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="5" width="26" height="18" rx="6" fill="#FF0000"/><path d="M11.5 9.7l7.5 4.3-7.5 4.3z" fill="#fff"/></svg>
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#FF0000"/><path d="M11 9.2l8 4.8-8 4.8z" fill="#fff"/></svg>
           </a>
         </div>`;
 
@@ -288,17 +319,18 @@ const FOOTER = `
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
           </ul>
         </nav>
         <nav aria-label="Proyecto">
           <h2 class="footer-h">Proyecto</h2>
           <ul>
-            <li><a href="contacto.html#manifiesto">Manifiesto</a></li>
+            <li><a href="accesibilidad.html">Accesibilidad</a></li>
             <li><a href="details.html">Servicios</a></li>
             <li><a href="premium.html">Apoya el canal</a></li>
-            <li><a href="contacto.html">Quiénes somos</a></li>
+            <li><a href="como-verificamos.html">Cómo verificamos</a></li>
+            <li><a href="contacto.html">Quiénes somos y manifiesto</a></li>
             <li><a href="rss.xml">RSS</a></li>
           </ul>
         </nav>
@@ -378,8 +410,9 @@ function buildPage(p) {
   <link rel="preconnect" href="https://www.googletagmanager.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('sqpr-theme')==='dark'?'dark':'light'}catch(e){}</script>
+  <script src="accesibilidad.js"></script>
   <script>try{if(localStorage.getItem('sqpr-lang')==='en'&&!/(^|\\/)admin(\\.html)?$/.test(location.pathname))document.documentElement.classList.add('i18n-pending')}catch(e){}</script>
   <link rel="alternate" type="application/rss+xml" title="${SITE.name} — Noticias" href="${SITE.url}/rss.xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -393,9 +426,10 @@ function buildPage(p) {
 <body>
   <a href="#main-content" class="skip-nav">Saltar al contenido principal</a>
 
-    <header class="site-header" id="arriba">
+    <div id="arriba"></div>
+    <header class="site-header">
       <div class="site-header-inner">
-        <a class="brand" href="index.html" aria-label="Sabías que PR — Inicio">
+        <a class="brand" href="index.html" aria-label="Sabías que PR BETA — Inicio">
           <img class="brand-mark" src="images/Coqui-sm.webp" alt="" width="32" height="32">
           <span class="brand-name">Sabías que PR</span>
           <span class="beta-badge" title="El sitio sigue en desarrollo activo">BETA</span>
@@ -410,14 +444,14 @@ function buildPage(p) {
             <li><a href="noticias.html">Noticias</a></li>
             <li><a href="revolucion-humana.html">Revolución Humana</a></li>
             <li><a href="educacion.html">Educación</a></li>
-            <li><a href="verificador.html">Verificador</a></li>
+            <li><a href="verificador.html">Agentes</a></li>
             <li><a href="tienda.html">Tienda</a></li>
             <li><a href="contacto.html">Quiénes somos</a></li>
             <li><a href="premium.html" class="nav-premium">Apoya el canal</a></li>
           </ul>
         </nav>
         <div class="header-controls">
-          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Cambiar idioma" title="Español / English" aria-pressed="false">
+          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="ES / EN: cambiar idioma" title="Español / English" aria-pressed="false">
             <span data-l="es" class="active">ES</span><span class="lang-sep" aria-hidden="true">/</span><span data-l="en">EN</span>
           </button>
           <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar a modo oscuro">
@@ -427,7 +461,7 @@ function buildPage(p) {
             </span>
             <span class="theme-label">Oscuro</span>
           </button>
-          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito" title="Ver carrito de compras">
+          <button class="cart-btn" id="cart-btn" aria-label="Ver carrito, 0 artículos" title="Ver carrito de compras">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
             <span class="cart-count" id="cart-count">0</span>
           </button>
@@ -440,10 +474,10 @@ function buildPage(p) {
 
     <div class="page">
 
-    ${p.noHero ? (p.noHeading ? '' : `<h1 class="visually-hidden">${p.heroH2}</h1>`) : `<section class="hero${p.heroClass ? ' ' + p.heroClass : ''}">
+    ${p.noHero ? (p.noHeading ? '' : `<section aria-labelledby="titulo-pagina"><h1 class="visually-hidden" id="titulo-pagina">${p.heroH2}</h1></section>`) : `<section class="hero${p.heroClass ? ' ' + p.heroClass : ''}" aria-labelledby="titulo-pagina">
       <div class="hero-content">
         ${p.heroEyebrow ? `<span class="hero-eyebrow">${p.heroEyebrow}</span>` : ''}
-        <h1>${p.heroH2}</h1>
+        ${p.heroSide ? `<div class="hero-fila"><h1 id="titulo-pagina">${p.heroH2}</h1>${p.heroSide}</div>` : `<h1 id="titulo-pagina">${p.heroH2}</h1>`}
         ${p.heroP ? `<p>${p.heroP}</p>` : ''}
         <div class="hero-buttons">${heroButtons}</div>
       </div>
@@ -516,7 +550,9 @@ const PAGES = [
         'https://www.instagram.com/SabiasquePR',
         'https://www.youtube.com/@sabiasquePR'
       ],
-      'contactPoint': { '@type': 'ContactPoint', 'email': 'contacto@sabiasquepr.com', 'contactType': 'customer service' }
+      'contactPoint': { '@type': 'ContactPoint', 'email': 'contacto@sabiasquepr.com', 'contactType': 'customer service' },
+      'publishingPrinciples': 'https://sabiasquepr.com/como-verificamos.html',
+      'ethicsPolicy': 'https://sabiasquepr.com/como-verificamos.html'
     },
     mainContent: `
       <section class="featured" id="home-featured" aria-live="polite" aria-busy="true">
@@ -544,6 +580,7 @@ const PAGES = [
         <div class="card skeleton-card" aria-hidden="true"><div class="card-media skeleton"></div><div class="skeleton skeleton-line short"></div><div class="skeleton skeleton-line"></div></div>
       </div>
 
+      <div class="home-banda">
       <div class="section-head">
         <h2>Explora</h2>
       </div>
@@ -562,22 +599,28 @@ const PAGES = [
         </div>
       </div>
 
-      <section class="newsletter">
-        <h3>Recibe nuevo contenido</h3>
-        <p>Déjanos tu correo para avisarte cuando publiquemos nuevas noticias, guías y recursos.</p>
-        <form class="newsletter-form">
-          <label for="home-email" class="visually-hidden">Correo electrónico</label>
-          <input id="home-email" type="email" placeholder="tucorreo@example.com" required autocomplete="email">
-          <button type="submit">Suscribirme</button>
-        </form>
-        <p class="newsletter-status" aria-live="polite"></p>
-      </section>
-
-      <div class="section-head">
-        <h2>Sobre el proyecto</h2>
-        <a href="contacto.html#manifiesto">Leer el manifiesto</a>
+      <div class="home-duo">
+        <section class="home-card home-about-card" aria-labelledby="home-about-titulo">
+          <h2 id="home-about-titulo">Sobre el proyecto</h2>
+          <p>Sabías que PR nació en Puerto Rico para entender mejor el mundo en que vivimos y compartir lo que aprendemos con cualquiera, en cualquier lugar.</p>
+          <p>Aquí encuentras noticias con contexto, lo mejor de la humanidad, educación con datos reales y una Verificadora para revisar una oferta o un mensaje antes de pagar.</p>
+          <p>No te pedimos que pienses como nosotros: te damos lógica, fuentes y foros moderados para que cuestiones, debatas y decidas por ti mismo.</p>
+          <p>Somos claros con lo que hacemos: todo lo creado con inteligencia artificial se avisa, y buscamos que cada dato publicado supere el 95 % de confiabilidad.</p>
+          <a class="home-card-link" href="contacto.html#manifiesto">Leer el manifiesto</a> <a class="home-card-link" href="como-verificamos.html">Cómo verificamos</a>
+        </section>
+        <section class="home-card newsletter" aria-labelledby="home-news-titulo">
+          <h2 id="home-news-titulo">Recibe nuevo contenido</h2>
+          <p>Déjanos tu correo para avisarte cuando publiquemos nuevas noticias, guías y recursos.</p>
+          <form class="newsletter-form">
+            <label for="home-email" class="visually-hidden">Correo electrónico</label>
+            <input id="home-email" type="email" placeholder="tucorreo@example.com" required autocomplete="email">
+            <input type="text" name="sitio_web" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit">Suscribirme</button>
+          </form>
+          <p class="newsletter-status" aria-live="polite"></p>
+        </section>
       </div>
-      <p class="home-about">Un proyecto para entender, cuestionar y mejorar la sociedad en la que vivimos.</p>`,
+      </div>`,
     extraScript: `<script src="ia-herramientas.js"></script>
   <script src="editorial.js"></script>
   <script src="home.js"></script>`,
@@ -589,11 +632,12 @@ const PAGES = [
     description: 'Noticias internacionales con contexto y análisis: descubrimientos, ciencia, política y sociedad.',
     heroH2: 'Noticias',
     heroP: '',
+    heroClass: 'hero-noticias',
+    heroSide: `<div class="region-bloque">${NOTICIAS_REGION_FILTRO}</div>`,
     heroButtons: `
       <div class="noticias-hero-categorias" id="noticias-filters">${CATEGORIA_FILTER_BUTTONS}</div>`,
     mainClass: 'main-block',
     mainContent: `
-      ${NOTICIAS_REGION_FILTRO}
       <p class="home-hint" id="noticias-hint" aria-live="polite"></p>
       <div class="card-grid" id="noticias-list" aria-live="polite" aria-busy="true"></div>
       <noscript><p class="empty-state">Activa JavaScript para ver las noticias.</p></noscript>`,
@@ -637,7 +681,6 @@ const PAGES = [
     description: 'Videos, ensayos y lecturas curadas sobre lo que la humanidad está logrando, descubriendo y aprendiendo.',
     heroH2: 'Recurso',
     noHero: true,
-    noHeading: true,
     mainClass: 'main-block',
     mainContent: `
       <article class="article" id="recurso" aria-live="polite" aria-busy="true">
@@ -649,6 +692,7 @@ const PAGES = [
   <script src="citas.js"></script>
   <script src="reporte.js"></script>
   <script src="comentarios.js"></script>
+  <script src="grafica.js"></script>
   <script src="recurso.js"></script>`,
   },
 
@@ -657,28 +701,21 @@ const PAGES = [
     title: 'Sabías que PR — Revolución Humana',
     description: 'Videos, ensayos y noticias sobre lo mejor de la humanidad, lo que le falla, y la esperanza de que podemos ser mejores.',
     heroH2: 'Revolución Humana',
-    heroP: 'Lo mejor de la humanidad, lo que le falla — y la esperanza de que podemos ser mejores.',
-    heroClass: 'hero-positivo',
+    heroP: '',
+    heroClass: 'hero-noticias',
+    heroSide: `<div class="region-bloque">${RH_REGION_NOTICIAS}</div>`,
+    heroButtons: `<div class="noticias-hero-categorias" id="rh-subnav" data-filter-param="subseccion" aria-label="Secciones de Revolución Humana">${RH_SECCIONES_TILES}</div>`,
     mainClass: 'main-block',
     mainContent: `
-      <nav class="foro-filters" id="rh-subnav" data-filter-param="subseccion">
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-subseccion="corrupcion-humana">Corrupción Humana</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-subseccion="ilogica-humana">Ilógica Humana</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-subseccion="logica-humana">Lógica Humana</button>
-        <button type="button" class="foro-filter-btn active" aria-pressed="true" data-subseccion="nuevos-humanos">Nuevos Humanos</button>
-      </nav>
-      <nav class="foro-filters foro-filters-sub" id="rh-enfoque-filter" data-filter-param="enfoque" hidden>
-        <button type="button" class="foro-filter-btn active" aria-pressed="true" data-enfoque="puerto-rico">Puerto Rico</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-enfoque="estados-unidos">Estados Unidos</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-enfoque="hispanoamerica">Hispanoamérica</button>
-        <button type="button" class="foro-filter-btn" aria-pressed="false" data-enfoque="internacionales">Internacionales</button>
-      </nav>
+      <p class="home-hint" id="rh-hint" aria-live="polite"></p>
+      <div class="card-grid contenidos-grid" id="rh-list" data-seccion="revolucion-humana" data-filters="rh-subnav rh-enfoque-filter" data-hint="rh-hint" aria-live="polite" aria-busy="true"></div>
+      <noscript><p class="empty-state">Activa JavaScript para ver este contenido.</p></noscript>
       <section class="lh-author-intro" id="rh-lh-intro">
         <div class="lh-author-photo-wrap">
           <img src="images/aliado-imperfekto-retrato-v2-sin-texto.webp" alt="Aliado Imperfekto: una figura encapuchada con el rostro oculto en sombra y una grieta dorada en el hombro, sostiene un farol encendido de espaldas al espectador, junto a una multitud diversa que camina hacia el horizonte al atardecer, con un mapa del mundo de fondo" class="lh-author-photo">
         </div>
         <div class="lh-author-text">
-          <h3>Aliado Imperfekto</h3>
+          <h2>Aliado Imperfekto</h2>
           <p>Aliado Imperfekto no es un nombre, ni una persona real — es un movimiento, una idea. No es una persona perfecta hablándote desde un pedestal — es alguien que ha cometido errores serios, que sigue cometiéndolos, y que no finge tener la moral resuelta. Lo único que puede ofrecer con certeza es una intención: estar del lado de lo que hace avanzar a la humanidad entera, no a un grupo, una tribu o una bandera. Estas son las ideas, dudas y contradicciones de alguien que sigue intentando, imperfectamente, ser mejor aliado que ayer.</p>
           <p>No busca seguidores, busca cómplices — personas dispuestas a cuestionar tanto al mundo como a sí mismas. Cada ensayo, cada pódcast, cada idea publicada aquí parte de una sola pregunta: ¿esto ayuda a que avancemos todos, o solo a unos pocos? Cuando la respuesta no sea clara, se dirá igual — con humildad, no con certeza falsa.</p>
           <div class="lh-herramientas-botones">
@@ -687,11 +724,7 @@ const PAGES = [
           <div id="rh-imagen-significado" hidden></div>
         </div>
       </section>
-      </nav>
       <section class="debate-seccion" id="rh-logica-gate" hidden></section>
-      <p class="home-hint" id="rh-hint" aria-live="polite"></p>
-      <div class="card-grid contenidos-grid" id="rh-list" data-seccion="revolucion-humana" data-filters="rh-subnav rh-enfoque-filter" data-hint="rh-hint" aria-live="polite" aria-busy="true"></div>
-      <noscript><p class="empty-state">Activa JavaScript para ver este contenido.</p></noscript>
       <section class="debate-seccion" id="rh-debate" hidden></section>`,
     extraScript: `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="ia-herramientas.js"></script>
@@ -699,6 +732,7 @@ const PAGES = [
   <script src="contenidos.js"></script>
   <script src="reporte.js"></script>
   <script src="debate.js"></script>
+  <script src="regiones.js"></script>
   <script src="logica-humana.js"></script>
   <script src="rh-significado.js"></script>`,
   },
@@ -708,11 +742,12 @@ const PAGES = [
     title: 'Sabías que PR — Educación',
     description: 'Noticias, videos, ensayos y programas sobre educación — leyes, estudiantes sobresalientes, sistemas educativos del mundo y el foro de discusión de la sección.',
     heroH2: 'Educación',
-    heroP: 'Noticias, leyes, estudiantes sobresalientes y sistemas educativos del mundo — todo lo que ayuda y lo que afecta a la educación.',
+    heroP: '',
+    heroClass: 'hero-noticias',
+    heroSide: `<div class="region-bloque">${EDUCACION_REGION_NOTICIAS}</div>`,
+    heroButtons: `<div class="noticias-hero-categorias" id="edu-categoria-filter" data-filter-param="categoria" aria-label="Filtrar por tema">${EDUCACION_TEMAS_TILES}</div>`,
     mainClass: 'main-block',
     mainContent: `
-      ${EDUCACION_CATEGORIA_FILTRO}
-      ${EDUCACION_REGION_FILTRO}
       <div class="card-grid contenidos-grid" id="edu-list" data-seccion="educacion" data-filters="edu-categoria-filter edu-enfoque-filter" data-hint="edu-hint" aria-live="polite" aria-busy="true"></div>
       <p class="home-hint" id="edu-hint" aria-live="polite"></p>
       <noscript><p class="empty-state">Activa JavaScript para ver este contenido.</p></noscript>
@@ -788,6 +823,7 @@ const PAGES = [
         <form class="newsletter-form">
           <label for="edu-email" class="visually-hidden">Correo electrónico</label>
           <input id="edu-email" type="email" placeholder="tucorreo@example.com" required autocomplete="email">
+            <input type="text" name="sitio_web" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit">Suscribirme</button>
         </form>
         <p class="newsletter-status" aria-live="polite"></p>
@@ -814,14 +850,14 @@ const PAGES = [
     mainClass: 'main-stack',
     mainContent: `
       <section class="box box-blog foro-intro">
-        <h3>Por qué existe este apoyo</h3>
+        <h2>Por qué existe este apoyo</h2>
         <p>Sabías que PR es un proyecto social: busca entender, cuestionar y mejorar la sociedad en la que vivimos, sin muros de pago para leerlo. Tu apoyo es voluntario: no abre ni cierra contenido, solo ayuda a que el proyecto siga.</p>
       </section>
       <section class="box box-blog foro-intro">
-        <h3>Cómo puedes apoyar</h3>
+        <h2>Cómo puedes apoyar</h2>
         <ul>
-          <li><strong>Apoyo mensual:</strong> una aportación recurrente que puedes cancelar cuando quieras. Como agradecimiento recibes la insignia <strong>Colaborador</strong> en el foro, puedes escribir hasta <strong>1000 palabras</strong> en tus publicaciones (el límite habitual es 200) y tienes <strong>3 usos al mes del <a href="verificador.html">Verificador de Confianza</a></strong> para revisar ofertas y anuncios antes de pagar. Los usos que no gastes se acumulan hasta 12 meses mientras sigas apoyando cada mes. Requiere iniciar sesión.</li>
-          <li><strong>Apoyo único:</strong> la cantidad que tú decidas, una sola vez; puedes hacerlo sin cuenta. Es un gesto de gratitud: no incluye insignia. Si pagas con el mismo correo de tu cuenta, recibes <strong>1 uso del Verificador de Confianza</strong> (vale 12 meses).</li>
+          <li><strong>Apoyo mensual:</strong> una aportación recurrente que puedes cancelar cuando quieras. Como agradecimiento recibes la insignia <strong>Colaborador</strong> en el foro, puedes escribir hasta <strong>1000 palabras</strong> en tus publicaciones (el límite habitual es 200) y tienes <strong>3 usos al mes de la <a href="verificador.html">Verificadora de Confianza</a></strong> para revisar ofertas y anuncios antes de pagar. Los usos que no gastes se acumulan hasta 12 meses mientras sigas apoyando cada mes. Requiere iniciar sesión.</li>
+          <li><strong>Apoyo único:</strong> la cantidad que tú decidas, una sola vez; puedes hacerlo sin cuenta. Es un gesto de gratitud: no incluye insignia. Si pagas con el mismo correo de tu cuenta, recibes <strong>1 uso de la Verificadora de Confianza</strong> (vale 12 meses).</li>
           <li><strong>La tienda:</strong> cada producto que compras también sostiene el canal.</li>
         </ul>
         <p id="premium-status" class="form-status" aria-live="polite"></p>
@@ -832,7 +868,7 @@ const PAGES = [
           <label><input type="radio" name="apoyo-monto" value="10"> $10</label>
           <label><input type="radio" name="apoyo-monto" value="25"> $25</label>
           <label class="apoyo-otro">Otra cantidad: $ <input type="number" id="apoyo-otro" min="1" max="500" step="1" inputmode="numeric" aria-label="Otra cantidad en dólares"></label>
-          <p class="admin-hint">La cantidad mínima es $1. Aportar más no cambia tus usos del Verificador: siempre son 3 al mes.</p>
+          <p class="admin-hint">La cantidad mínima es $1. Aportar más no cambia tus usos de la Verificadora: siempre son 3 al mes.</p>
         </fieldset>
         <div class="apoyo-botones">
           <button type="button" id="premium-subscribe-btn" class="btn btn-premium">Apoyar cada mes</button>
@@ -841,13 +877,13 @@ const PAGES = [
         <p class="foro-login-hint" id="premium-login-hint" style="display:none;"><a href="#" class="login-modal-trigger">Inicia sesión</a> para activar el apoyo mensual y recibir tu insignia.</p>
       </section>
       <section class="box box-blog foro-intro" id="agradecimientos">
-        <h3>Gracias a quienes apoyan</h3>
+        <h2>Gracias a quienes apoyan</h2>
         <p>Estas personas apoyan cada mes y autorizaron que su nombre aparezca aquí. ¡Gracias!</p>
         <ul id="agradecimientos-lista" class="agradecimientos-lista" aria-live="polite"></ul>
         <p id="agradecimientos-vacio" class="admin-hint">Todavía no hay nombres aquí. Si apoyas cada mes, podrás aparecer en este muro si lo autorizas desde Mi cuenta.</p>
       </section>
       <section class="box box-blog foro-intro">
-        <h3>Lo que debes saber</h3>
+        <h2>Lo que debes saber</h2>
         <ul>
           <li>El apoyo es <strong>voluntario y para mayores de 18 años</strong>.</li>
           <li><strong>No es una donación deducible de impuestos.</strong> Sabías que PR no es (hoy) una organización exenta; no emitimos recibos para deducción.</li>
@@ -862,24 +898,81 @@ const PAGES = [
 
   {
     file: 'verificador.html',
-    title: 'Sabías que PR — Verificador de Confianza',
-    description: 'Revisa una oferta, un anuncio o un mensaje antes de pagar: el Verificador describe señales de confianza y de alerta. No garantiza nada.',
-    heroH2: 'Verificador de Confianza',
-    heroP: 'Lo que a ti te tomaría una tarde de búsquedas, en minutos y con la mirada de especialistas.',
+    title: 'Sabías que PR — Agentes de confianza',
+    description: 'Revisa una oferta, un anuncio o un mensaje antes de pagar: Verificadora describe señales de confianza y de alerta. No garantiza nada.',
+    heroH2: 'Tus agentes de confianza',
+    heroClass: 'hero-noticias',
+    heroSide: `<div class="region-bloque fondo-controles"><button type="button" class="btn btn-alt" id="fondo-ambiente" aria-expanded="false" aria-controls="ambiente-panel">Ambiente</button><div id="ambiente-panel" class="ambiente-panel" hidden role="group" aria-label="Ambiente del fondo"><p class="ambiente-t">Ambiente del fondo</p><label><input type="checkbox" id="amb-sonido"> Sonido ambiente (olas de día, coquíes de noche)</label><label class="snd-fila">Amanecer (5 a 6 a. m.) <select id="snd-amanecer"><option value="1">Coquíes suaves</option><option value="2">Coquíes y primeros pájaros</option><option value="3">Grillos y coquíes lejanos</option></select></label><label class="snd-fila">Día (6 a. m. a 6 p. m.) <select id="snd-dia"><option value="1">Olas y gaviotas</option><option value="2">Olas y pájaros de la playa</option><option value="3">Brisa y pájaros lejanos</option></select></label><label class="snd-fila">Noche (desde las 6 p. m.) <select id="snd-noche"><option value="1">Coquíes y grillos</option><option value="2">Grillos, coquíes y olas lejanas</option><option value="3">Grillos y coquíes lejanos</option></select></label><label class="snd-fila">Cuevas de Camuy <select id="snd-cueva"><option value="0">No, seguir la hora</option><option value="1">Goteo y eco</option><option value="2">Murciélagos</option><option value="3">Río subterráneo</option></select></label><p class="ambiente-n">Los sonidos los fabrica tu aparato; no se baja ningún archivo.</p><label><input type="radio" name="amb" value="auto" checked> Automático (según la hora)</label><label><input type="radio" name="amb" value="amanecer"> Amanecer</label><label><input type="radio" name="amb" value="dia"> Día</label><label><input type="radio" name="amb" value="atardecer"> Atardecer</label><label><input type="radio" name="amb" value="noche"> Noche</label><p class="ambiente-t">Mi horario (para Automático)</p><label>El día empieza a las <input type="number" id="amb-h-dia" min="0" max="23" value="6"></label><label>El atardecer empieza a las <input type="number" id="amb-h-tarde" min="0" max="23" value="17"></label><label>La noche empieza a las <input type="number" id="amb-h-noche" min="0" max="23" value="19"></label></div></div>`,
+    heroButtons: `<div class="noticias-hero-categorias" id="ver-agentes" aria-label="Agentes disponibles">
+        <button type="button" class="foro-filter-btn cat-tile agente-tile" data-agente="productoras" aria-pressed="false" aria-disabled="true" style="--cat-img:url('images/agente-productoras.webp');--acento:#22d3ee"><span><b>Productoras</b><small>Próximamente</small></span></button>
+        <button type="button" class="foro-filter-btn cat-tile agente-tile" data-agente="jurista" aria-pressed="false" aria-disabled="true" style="--cat-img:url('images/agente-jurista.webp');--acento:#c4a35a"><span><b>Jurista</b><small>Próximamente</small></span></button>
+        <button type="button" class="foro-filter-btn cat-tile agente-tile" data-agente="matematrix" aria-pressed="false" aria-disabled="true" style="--cat-img:url('images/agente-matematrix.webp');--acento:#a78bfa"><span><b>Matematrix</b><small>Próximamente</small></span></button>
+        <button type="button" class="foro-filter-btn cat-tile agente-tile" data-agente="salubrista" aria-pressed="false" aria-disabled="true" style="--cat-img:url('images/agente-salubrista.webp');--acento:#fb7185"><span><b>Salubrista</b><small>Próximamente</small></span></button>
+        <button type="button" class="foro-filter-btn cat-tile agente-tile" data-agente="tasadora" aria-pressed="false" aria-disabled="true" style="--cat-img:url('images/agente-tasadora.webp');--acento:#f59e0b"><span><b>Tasador de Cartas</b><small>Próximamente</small></span></button>
+        <button type="button" class="foro-filter-btn cat-tile agente-tile active" data-agente="verificadora" aria-pressed="true" style="--cat-img:url('images/agente-verificadora.webp');--acento:#4ade80"><span><b>Verificadora</b><small>Beta</small></span></button>
+      </div>
+      <p class="ver-aviso-flota" id="ver-aviso" role="status" aria-live="polite"></p>`,
     mainClass: 'main-stack',
     mainContent: `
-      <section class="box box-blog foro-intro" id="ver-video" aria-label="Video instruccional del Verificador">
-        <h3>Video instruccional</h3>
-        <div id="ver-video-caja"><p class="admin-hint" id="ver-video-vacio">Pronto verás aquí un video corto que explica cómo usar el Verificador. Mientras tanto, la guía de 4 pasos te lo explica por escrito.</p></div>
-      </section>
+      <div id="ver-trabajo" class="ver-trabajo">
+      <div class="ver-fila ver-intro">
+        <div class="ver-col ver-col-izq">
+        <section class="box ver-cuadro ver-presenta" id="ver-presenta" aria-label="Quiénes son las agentes">
+          <h2><span class="ag-ico" aria-hidden="true">✨</span> Conoce a tus agentes</h2>
+          <p>Son ayudantes digitales. Cada una sabe hacer un trabajo. Toca una tarjeta y entra a su taller: ahí te explica qué hace. Tú siempre decides.</p>
+          <ul class="ver-lista-ag">
+            <li><span class="ag-ico" aria-hidden="true">🎬</span> <strong>Productoras</strong></li>
+            <li><span class="ag-ico" aria-hidden="true">⚖️</span> <strong>Jurista</strong></li>
+            <li><span class="ag-ico" aria-hidden="true">🧮</span> <strong>Matematrix</strong></li>
+            <li><span class="ag-ico" aria-hidden="true">🩺</span> <strong>Salubrista</strong></li>
+            <li><span class="ag-ico" aria-hidden="true">🃏</span> <strong>Tasador de Cartas</strong></li>
+            <li><span class="ag-ico" aria-hidden="true">🔎</span> <strong>Verificadora</strong></li>
+          </ul>
+          <p class="admin-hint">Todo se hace con ayuda de IA.</p>
+        </section>
+        </div>
+        <div class="ver-col ver-col-der">
+        <section class="box ver-cuadro ver-videos" id="ver-video" aria-label="Videos tutoriales">
+          <h2><span class="ag-ico" aria-hidden="true">🎬</span> Videos tutoriales</h2>
+          <div id="ver-video-caja"><p class="admin-hint" id="ver-video-vacio">Pronto verás aquí un video corto que explica cómo usar cada agente, en menos de dos minutos.</p></div>
+        </section>
+        </div>
+      </div>
+      <div class="ver-centro"><details class="box ver-porque ver-porque-centro"><summary><span class="ag-ico" aria-hidden="true">💙</span> Por qué usarlas</summary><ul>
+            <li><strong>Ahorra tiempo:</strong> en vez de comparar precios, buscar el perfil y revisar fotos por tu cuenta, recibes un reporte en minutos.</li>
+            <li><strong>Especialistas de tu lado:</strong> tu caso se mira con la experiencia de un investigador de fraude, un analista de fuentes abiertas, un especialista en protección al consumidor y un profesional de ciberseguridad.</li>
+            <li><strong>Busca por ti en la web:</strong> consulta fuentes públicas y solo cita las páginas que realmente encontró.</li>
+            <li><strong>Te dice qué hacer:</strong> qué evitar y qué verificar antes de pagar, en pasos concretos.</li>
+            <li><strong>Disponible cuando lo necesitas:</strong> a cualquier hora, para autos, alquileres, empleos, boletos y ventas por redes sociales.</li>
+            <li><strong>Tus reportes se guardan</strong> y los puedes imprimir o descargar.</li>
+          </ul></details></div>
+      <div class="ver-fila ver-invitado"><div class="ver-col ver-col-izq">
       <section class="box box-blog foro-intro" id="ver-login">
-        <h3>Inicia sesión para usarlo</h3>
-        <p>El Verificador es para personas con cuenta. <a href="#" class="login-modal-trigger">Inicia sesión</a> o crea tu cuenta gratis.</p>
+        <h2>Inicia sesión para usarlo</h2>
+        <p>Verificadora es para personas con cuenta. <a href="#" class="login-modal-trigger">Inicia sesión</a> o crea tu cuenta gratis.</p>
       </section>
+      </div></div>
+      <div id="ver-taller" class="ver-taller" role="dialog" aria-modal="true" aria-labelledby="ver-taller-titulo" hidden>
+      <div class="ver-taller-caja">
+      <header class="ver-taller-cab">
+        <h2 id="ver-taller-titulo">Taller de Verificadora</h2>
+        <button type="button" class="btn btn-alt" id="ver-taller-cerrar">✕ Cerrar el taller</button>
+      </header>
       <div id="ver-app" hidden>
-        <section class="box box-blog foro-intro" id="ver-guia" hidden aria-label="Guía del Verificador">
+        <div class="ver-fila">
+          <div class="ver-col ver-col-izq">
+            <section class="box box-blog foro-intro ver-quehace" id="ver-quehace">
+              <h3>¿Qué hace?</h3>
+              <p>Soy como una amiga que revisa por ti. Me das un anuncio, una oferta, un mensaje, fotos, PDF o enlaces, <strong>solos o combinados</strong> (varios archivos y varios formatos a la vez), y te digo qué <strong>señales buenas</strong> y qué <strong>señales de alerta</strong> veo, qué evitar y qué hacer antes de pagar.</p>
+              <p class="ver-no"><strong>Lo que NO hago:</strong> no garantizo nada, no doy consejos legales, no acuso a nadie y no te pido claves ni tarjetas. La decisión siempre es tuya.</p>
+            </section>
+            <section class="box box-blog foro-intro ver-videos-taller" id="ver-taller-video" aria-label="Video tutorial">
+              <h3>Video tutorial</h3>
+              <div class="ver-video-vacio"><p class="admin-hint">Pronto: un video corto de cómo usar Verificadora.</p></div>
+            </section>
+            <section class="box box-blog foro-intro" id="ver-guia" hidden aria-label="Guía de Verificadora">
           <p class="ver-guia-paso-n" id="ver-guia-n" aria-live="polite"></p>
-          <div class="ver-paso" data-paso="1"><h3>1. Qué es y qué NO es</h3><p>El Verificador mira lo que le envías y busca <strong>señales</strong> de confianza o de alerta. <strong>No garantiza nada</strong>, no da consejos legales y no acusa a nadie. Tú decides.</p></div>
+          <div class="ver-paso" data-paso="1"><h3>1. Qué es y qué NO es</h3><p>Verificadora mira lo que le envías y busca <strong>señales</strong> de confianza o de alerta. <strong>No garantiza nada</strong>, no da consejos legales y no acusa a nadie. Tú decides.</p></div>
           <div class="ver-paso" data-paso="2" hidden><h3>2. Qué enviar</h3><p>Pega el texto del anuncio, los enlaces y sube capturas o un PDF. Mientras más información, mejor. Y cuéntanos en unas pocas palabras qué te preocupa y qué esperas saber (máximo 200 palabras).</p></div>
           <div class="ver-paso" data-paso="3" hidden><h3>3. Cómo leer el reporte</h3><p>Verás un nivel (<em>señales favorables, mixtas, de alerta</em> o <em>información insuficiente</em>), puntos a favor y en contra, detalles raros, qué evitar y qué hacer antes de pagar. Mira uno de práctica, sin gastar ningún uso:</p><button type="button" class="btn btn-alt" id="ver-guia-ejemplo">Ver un reporte de ejemplo</button></div>
           <div class="ver-paso" data-paso="4" hidden><h3>4. Tus usos</h3><p>Cada reporte nuevo gasta un uso. Si repites una búsqueda parecida, te avisamos primero y no se gasta nada hasta que digas que sí. Tus reportes quedan guardados mientras tu cuenta esté activa.</p></div>
@@ -890,44 +983,54 @@ const PAGES = [
             <button type="button" class="btn btn-alt" id="ver-guia-reiniciar">Empezar de nuevo</button>
           </div>
         </section>
-        <p><button type="button" class="btn btn-alt" id="ver-guia-abrir">Ver la guía</button></p>
-        <section class="box box-blog foro-intro">
-          <h3>Por qué usarlo</h3>
-          <ul>
-            <li><strong>Ahorra tiempo:</strong> en vez de comparar precios, buscar el perfil y revisar fotos por tu cuenta, recibes un reporte en minutos.</li>
-            <li><strong>Especialistas de tu lado:</strong> tu caso se mira con la experiencia de un investigador de fraude, un analista de fuentes abiertas, un especialista en protección al consumidor y un profesional de ciberseguridad.</li>
-            <li><strong>Busca por ti en la web:</strong> consulta fuentes públicas y solo cita las páginas que realmente encontró.</li>
-            <li><strong>Te dice qué hacer:</strong> qué evitar y qué verificar antes de pagar, en pasos concretos.</li>
-            <li><strong>Disponible cuando lo necesitas:</strong> a cualquier hora, para autos, alquileres, empleos, boletos y ventas por redes sociales.</li>
-            <li><strong>Tus reportes se guardan</strong> y los puedes imprimir o descargar.</li>
-          </ul>
+            <p><button type="button" class="btn btn-alt" id="ver-guia-abrir">Ver la guía</button></p>
+            <section class="box box-blog foro-intro" id="ver-historial-caja">
+          <h2>Tus reportes anteriores</h2>
+          <p id="ver-historial-vacio" class="admin-hint">Todavía no tienes reportes.</p>
+          <ul id="ver-historial" class="ver-archivos"></ul>
+          <button type="button" class="btn btn-alt" id="ver-historial-mas" hidden>Ver los demás</button>
         </section>
-        <section class="box box-blog foro-intro">
-          <h3>Qué es y qué no es</h3>
-          <p>Describe <strong>señales</strong> que encontramos en lo que envías y en fuentes públicas. <strong>No garantiza ni asegura nada</strong>: la decisión siempre es tuya. Verifica por tu cuenta antes de pagar.</p>
+          </div>
+          <div class="ver-col ver-col-der">
+            <section class="box box-blog foro-intro" id="ver-formulario">
+          <h2>Qué quieres revisar</h2>
           <p id="ver-saldo" class="form-status" aria-live="polite"></p>
-        </section>
-        <section class="box box-blog foro-intro">
-          <h3>Qué quieres revisar</h3>
           <form id="ver-form" class="admin-form">
             <label for="ver-texto">Texto del anuncio o mensaje (opcional)</label>
-            <textarea id="ver-texto" rows="5" maxlength="8000"></textarea>
-            <label for="ver-urls">Enlaces, uno por línea (opcional)</label>
-            <textarea id="ver-urls" rows="3"></textarea>
+            <textarea id="ver-texto" rows="5" maxlength="8000" placeholder="Pega aquí el anuncio, el mensaje o la oferta tal como te llegó."></textarea>
+            <label for="ver-urls">Enlaces, uno por línea (opcional, hasta 3)</label>
+            <textarea id="ver-urls" rows="3" placeholder="https://… (un enlace por línea)"></textarea>
+            <p class="admin-hint">Facebook, Instagram y Marketplace no se pueden leer desde aquí. Nunca te pedimos tu clave ni que inicies sesión. Sube una captura o pega el texto del anuncio. Antes de subirla, tapa tu nombre, tu foto y los datos que no quieras compartir.</p>
             <label for="ver-archivos">Capturas o documentos (opcional)</label>
             <input type="file" id="ver-archivos" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain">
-            <p class="admin-hint">Se aceptan JPG, PNG, WEBP, GIF, PDF y texto (.txt). Hasta 4 archivos de menos de 2 MB cada uno.</p>
+            <p class="admin-hint">Puedes combinar varios archivos y varios formatos a la vez: hasta 3 fotos, 3 PDF y 3 textos (.txt). Cada uno de menos de 2 MB y 4 MB entre todos.</p>
             <ul id="ver-lista-archivos" class="ver-archivos"></ul>
             <label for="ver-nota">Cuéntanos brevemente tu preocupación, tus preguntas y qué resultado esperas (máximo 200 palabras)</label>
-            <textarea id="ver-nota" rows="5"></textarea>
+            <textarea id="ver-nota" rows="5" placeholder="¿Es una oferta real? ¿Qué debo preguntar antes de aplicar o pagar?"></textarea>
+            <p class="admin-hint ver-sugerencia">Sugerencia: toca la tecla Tab para usar ese ejemplo y luego añade lo que quieras.</p>
             <p id="ver-contador" class="admin-hint" aria-live="polite"></p>
             <button type="submit" id="ver-enviar" class="btn btn-premium">Revisar señales</button>
+            <div id="ver-progreso" class="ver-progreso" hidden><div class="ver-barra"><span></span></div></div>
             <p id="ver-estado" class="form-status" aria-live="polite"></p>
+            <p class="admin-hint">Verificadora describe señales. No garantiza ni asegura nada: la decisión siempre es tuya.</p>
           </form>
           <div id="ver-oracle-confirma" class="box" hidden role="status">
             <p><strong>The Oracle:</strong> <span id="ver-oracle-resumen"></span></p>
             <ul id="ver-oracle-faltan" class="ver-archivos"></ul>
+            <div id="ver-oracle-preguntas" class="ver-preguntas" hidden><p class="admin-hint">Preguntas sugeridas: toca las que quieras añadir a tu pedido.</p><div id="ver-oracle-chips" class="ver-chips"></div></div>
             <p class="admin-hint">Si es correcto, continúa: ahí se gasta un uso. Si no, ajusta tu pedido.</p>
+            <div id="ver-oracle-edicion" class="ver-edicion" hidden>
+              <label for="ver-oracle-correccion">Lo que entendió The Oracle (corrígelo si no es así)</label>
+              <textarea id="ver-oracle-correccion" rows="3"></textarea>
+              <label for="ver-oracle-texto">Texto del anuncio o mensaje</label>
+              <textarea id="ver-oracle-texto" rows="3"></textarea>
+              <label for="ver-oracle-urls">Enlaces, uno por línea</label>
+              <textarea id="ver-oracle-urls" rows="2"></textarea>
+              <label for="ver-oracle-nota">Tu preocupación y qué resultado esperas</label>
+              <textarea id="ver-oracle-nota" rows="4"></textarea>
+              <button type="button" id="ver-oracle-reanalizar" class="btn">Actualizar lo que entendió</button>
+              <button type="button" id="ver-oracle-cancelar" class="btn btn-alt">Cancelar el ajuste</button>
+            </div>
             <button type="button" id="ver-oracle-si" class="btn">Sí, continuar</button>
             <button type="button" id="ver-oracle-ajustar" class="btn btn-alt">Ajustar mi pedido</button>
           </div>
@@ -937,14 +1040,16 @@ const PAGES = [
             <button type="button" id="ver-continuar" class="btn">Continuar con uno nuevo</button>
           </div>
         </section>
-        <section class="box box-blog foro-intro ver-reporte-caja" id="ver-reporte" hidden aria-live="polite"></section>
-        <section class="box box-blog foro-intro">
-          <h3>Tus reportes anteriores</h3>
-          <p id="ver-historial-vacio" class="admin-hint">Todavía no tienes reportes.</p>
-          <ul id="ver-historial" class="ver-archivos"></ul>
-        </section>
-      </div>`,
-    extraScript: `<script src="verificador.js"></script>`,
+          <section class="box box-blog foro-intro ver-reporte-caja" id="ver-reporte" hidden aria-live="polite"></section>
+          </div>
+        </div>
+      </div>
+      </div>
+      </div>
+      </div>
+    `,
+    extraScript: `<script src="verificador.js"></script>
+  <script src="agentes-fondo.js"></script>`,
   },
 
 
@@ -962,10 +1067,10 @@ const PAGES = [
   {
     file: 'admin.html',
     title: 'Sabías que PR — Panel de administración',
-    description: 'Panel de administración de Sabías que PR: gestión de contenidos y productos.',
+    description: 'Panel de administración de Sabías que PR: los contenidos y los productos se gestionan desde F.O.B. PR.',
     heroH2: 'Panel de administración',
-    heroP: 'Gestiona los contenidos y los productos de la tienda.',
-    heroButtons: `<a href="index.html" class="btn btn-alt">← Volver al inicio</a>`,
+    heroP: 'Los contenidos y los productos de la tienda se gestionan desde F.O.B. PR.',
+    heroButtons: `<a href="index.html" class="btn btn-alt">← Volver al inicio</a> <a href="https://fob-panel.onrender.com/entrada" id="abrir-fob" class="btn" target="_blank" rel="noopener noreferrer">Abrir F.O.B. PR (panel remoto)</a>`,
     mainClass: 'admin-main',
     hideRefs: true,
     mainContent: `
@@ -974,285 +1079,17 @@ const PAGES = [
       </section>
 
       <div id="admin-panel" class="consola-nocturna" style="display:none;">
-        <button type="button" id="ayuda-btn" class="ayuda-btn" aria-label="Abrir manual de ayuda" title="Manual de ayuda">?</button>
-        <div class="ayuda-modal" id="ayuda-modal" hidden>
-          <div class="ayuda-modal-box">
-            <div class="ayuda-modal-head">
-              <h3>Manual de ayuda</h3>
-              <button type="button" id="ayuda-modal-close" class="admin-btn-cancel" aria-label="Cerrar manual">Cerrar ✕</button>
-            </div>
-            <div id="ayuda-modal-body"></div>
-          </div>
-        </div>
-        <div class="ayuda-tooltip" id="ayuda-tooltip" role="tooltip" hidden></div>
         <div class="consola-body">
-        <nav class="foro-filters admin-tabs">
-          <button type="button" class="foro-filter-btn active" data-tab="contenidos">Contenidos</button>
-          <button type="button" class="foro-filter-btn" data-tab="productos">Productos</button>
-        </nav>
-        <div class="consola-content">
-
-        <section class="admin-tab-panel" id="admin-panel-contenidos">
-          <div class="admin-toolbar">
-            <input type="search" id="admin-contenidos-search" placeholder="Buscar por título...">
-            <button type="button" id="admin-contenidos-new" class="admin-btn-new">+ Nuevo contenido</button>
+          <div class="consola-content">
+            <section class="box box-blog" id="admin-aviso-fob" aria-labelledby="admin-aviso-titulo" style="color:#f2f2f7;">
+              <h2 id="admin-aviso-titulo">Contenidos y productos: ahora en F.O.B. PR</h2>
+              <p style="color:#f2f2f7;">Los contenidos y los productos de la tienda se crean, editan, ocultan y borran desde F.O.B. PR. Cada cambio espera la aprobación (✓) de la persona administradora antes de llegar al sitio.</p>
+              <p style="color:#f2f2f7;">Al verificar tu código de dos pasos, entras a F.O.B. PR automáticamente. Si no, usa el botón «Abrir F.O.B. PR (panel remoto)» que aparece arriba.</p>
+            </section>
           </div>
-          <div id="admin-contenidos-list" class="admin-list"></div>
-
-          <section class="box admin-form synth-theme" id="admin-contenidos-form-box" style="display:none;">
-            <h3 id="admin-contenidos-form-title">Nuevo contenido</h3>
-            <form id="admin-contenidos-form">
-              <input type="hidden" id="ac-id">
-
-              <section class="brigada-mesa" aria-label="Fuente y idioma de la pieza">
-                <div class="brigada-mesa-head">
-                  <strong>🔗 Fuente y idioma de la pieza</strong>
-                </div>
-                <div class="brigada-mesa-fila">
-                  <div class="brigada-mesa-campo brigada-mesa-url">
-                    <label for="brigada-url-contenido">URL de la fuente</label>
-                    <input type="url" id="brigada-url-contenido" placeholder="https://...">
-                  </div>
-                  <div class="brigada-mesa-campo brigada-mesa-idioma">
-                    <label for="ac-idioma-original">Idioma de la pieza</label>
-                    <select id="ac-idioma-original">
-                      <option value="es">Español</option>
-                      <option value="en">English</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="fuentes-extra" id="fuentes-extra-contenido">
-                  <p class="admin-hint">Otras fuentes (opcional, hasta 4): enlaces de otros medios, o libros y documentos sin enlace. Se muestran al público como «Otras fuentes».</p>
-                  <div class="fuentes-extra-lista" id="fuentes-extra-lista-contenido"></div>
-                  <button type="button" class="admin-btn-cancel" id="fuentes-extra-agregar-contenido">＋ Agregar otra fuente</button>
-                </div>
-              </section>
-
-              <nav class="synth-levels" id="synth-levels" aria-label="Niveles del formulario">
-                <button type="button" class="synth-level-card active" data-panel="clasificacion">
-                  <span class="synth-level-icon" aria-hidden="true">🕹️</span>
-                  <span class="synth-level-title">Clasificación</span>
-                  <span class="synth-level-status" data-status="clasificacion">● ACTIVO</span>
-                </button>
-                <button type="button" class="synth-level-card" data-panel="contenido">
-                  <span class="synth-level-icon" aria-hidden="true">📜</span>
-                  <span class="synth-level-title">Contenido</span>
-                  <span class="synth-level-status" data-status="contenido">○ PENDIENTE</span>
-                </button>
-                <button type="button" class="synth-level-card" data-panel="multimedia">
-                  <span class="synth-level-icon" aria-hidden="true">🎬</span>
-                  <span class="synth-level-title">Multimedia</span>
-                  <span class="synth-level-status" data-status="multimedia">○ PENDIENTE</span>
-                </button>
-                <button type="button" class="synth-level-card" data-panel="citacion">
-                  <span class="synth-level-icon" aria-hidden="true">📚</span>
-                  <span class="synth-level-title">Citación</span>
-                  <span class="synth-level-status" data-status="citacion">○ PENDIENTE</span>
-                </button>
-              </nav>
-
-              <section class="synth-panel" data-panel="clasificacion">
-                <h4 class="synth-panel-title">🕹️ NIVEL 1 — CLASIFICACIÓN</h4>
-                <label for="ac-seccion">Sección</label>
-                <select id="ac-seccion">
-                  <option value="noticias">Noticias</option>
-                  <option value="revolucion-humana">Revolución Humana</option>
-                  <option value="educacion">Educación</option>
-                  <option value="verificador">Verificador (video instruccional)</option>
-                </select>
-                <label for="ac-clasificacion" id="ac-clasificacion-label">Sub-sección</label>
-                <select id="ac-clasificacion" data-opciones='${JSON.stringify(OPCIONES_CLASIFICACION)}'></select>
-                <input type="hidden" id="ac-subseccion">
-                <input type="hidden" id="ac-categoria">
-                <label for="ac-enfoque">Región (filtra el collage público en Noticias, Revolución Humana y Educación)</label>
-                <select id="ac-enfoque">
-                  ${optionsHtml(ENFOQUES, { includeEmpty: 'Ninguna' })}
-                </select>
-                <label for="ac-tipo-formato">Tipo de formato</label>
-                <select id="ac-tipo-formato">
-                  ${optionsHtml(TIPOS_FORMATO)}
-                </select>
-                <label for="ac-subformato">Subformato (opcional)</label>
-                <select id="ac-subformato">
-                  ${optionsHtml(SUBFORMATOS, { includeEmpty: 'Ninguno' })}
-                </select>
-              </section>
-
-              <section class="synth-panel" data-panel="contenido" hidden>
-                <h4 class="synth-panel-title">📜 NIVEL 2 — CONTENIDO</h4>
-                <label for="ac-titulo">Título</label>
-                <input type="text" id="ac-titulo" required minlength="3" maxlength="160" spellcheck="true" lang="es">
-                <label for="ac-subtitulo">Resumen</label>
-                <textarea id="ac-subtitulo" rows="4" required minlength="10" spellcheck="true" lang="es"></textarea>
-                <label for="ac-cuerpo">Cuerpo del texto</label>
-                <textarea id="ac-cuerpo" rows="6" spellcheck="true" lang="es"></textarea>
-                <label for="ac-autor">Autor</label>
-                <input type="text" id="ac-autor">
-                <label for="ac-divulgacion-ia">Divulgación de uso de IA</label>
-                <select id="ac-divulgacion-ia">
-                  ${optionsHtml(DIVULGACION_IA)}
-                </select>
-                <p class="admin-hint">Transparencia editorial: indica si se usó inteligencia artificial para redactar o asistir este contenido. Puedes marcar con cuáles herramientas (varias a la vez); se muestra públicamente con sus iconos en la tarjeta y el artículo.</p>
-                <div id="ac-ia-selector"></div>
-              </section>
-
-              <section class="synth-panel" data-panel="multimedia" hidden>
-                <h4 class="synth-panel-title">🎬 NIVEL 3 — MULTIMEDIA</h4>
-                <label for="ac-url-media">Video/audio embebible (obligatorio si el tipo es Video o Audio, ej. https://www.youtube.com/embed/ID)</label>
-                <input type="url" id="ac-url-media" placeholder="Pega cualquier enlace de YouTube (watch, youtu.be, embed...)">
-                <div class="admin-image-actions">
-                  <button type="button" id="ac-autocompletar-youtube" class="admin-btn-cancel">Autocompletar desde YouTube</button>
-                  <button type="button" id="ac-elegir-video-canal" class="admin-btn-cancel">Elegir de mi canal de YouTube</button>
-                </div>
-                <p class="admin-hint" id="ac-youtube-status"></p>
-                <label for="ac-url-portada">Imagen de portada (ruta o URL)</label>
-                <input type="text" id="ac-url-portada" required placeholder="images/mi-imagen.webp">
-                <div class="admin-image-actions">
-                  <button type="button" id="ac-usar-imagen-categoria" class="admin-btn-cancel">Usar imagen de la categoría seleccionada</button>
-                  <button type="button" id="ac-elegir-imagen" class="admin-btn-cancel">Elegir imagen de la galería</button>
-                </div>
-                <img id="ac-url-portada-preview" class="admin-image-preview" alt="" hidden>
-                <label for="ac-portada-alt">Texto alternativo de la imagen (opcional)</label>
-                <input type="text" id="ac-portada-alt">
-                <div class="ia-fila">
-                  <span class="admin-hint">Su propuesta aparece arriba, en la mesa.</span>
-                </div>
-                <p class="admin-hint">Describe lo que se ve para quienes usan lector de pantalla. Si lo dejas vacío, se usa el título.</p>
-              </section>
-
-              <section class="synth-panel" data-panel="citacion" hidden>
-                <h4 class="synth-panel-title">📚 NIVEL 4 — CITACIÓN</h4>
-                <p class="admin-hint">La URL de la fuente está arriba, en «Fuente y idioma de la pieza».</p>
-                <label for="ac-fuente-texto">Nombre de la fuente</label>
-                <input type="text" id="ac-fuente-texto">
-                <fieldset class="citation-group" id="ac-citation-group">
-                  <legend>Citación de la fuente</legend>
-                  <label class="admin-checkbox"><input type="checkbox" id="ac-cita-sin-fuente"> Sin fuente externa / contenido 100% original</label>
-                  <label for="ac-cita-estilo">Estilo de citación</label>
-                  <select id="ac-cita-estilo">
-                    ${optionsHtml(CITA_ESTILOS, { includeEmpty: 'Seleccionar estilo...' })}
-                  </select>
-                  <label for="ac-cita-autor">Autor de la fuente</label>
-                  <input type="text" id="ac-cita-autor" spellcheck="true" lang="es">
-                  <label for="ac-cita-anio">Año</label>
-                  <input type="text" id="ac-cita-anio" placeholder="2026">
-                  <label for="ac-cita-titulo-original">Título del artículo original</label>
-                  <input type="text" id="ac-cita-titulo-original" spellcheck="true" lang="es">
-                  <label for="ac-cita-fecha-acceso">Fecha de acceso</label>
-                  <input type="date" id="ac-cita-fecha-acceso">
-                  <p class="citation-preview" id="ac-cita-preview" aria-live="polite"></p>
-                  <div class="ia-fila">
-                    <button type="button" class="admin-btn-cancel" id="ac-cita-copiar">Copiar cita</button>
-                    <span class="admin-hint" id="ac-cita-copiar-estado" aria-live="polite"></span>
-                  </div>
-                </fieldset>
-              </section>
-
-              <footer class="synth-publish-bar">
-                <div class="synth-publish-field">
-                  <label for="ac-fecha">📅 Fecha</label>
-                  <input type="date" id="ac-fecha" required>
-                </div>
-                <div class="synth-publish-field">
-                  <label for="ac-duracion">⏱ Duración</label>
-                  <input type="number" id="ac-duracion" required min="1" step="1" value="1" list="ac-duracion-presets">
-                  <datalist id="ac-duracion-presets">
-                    <option value="3"><option value="5"><option value="8"><option value="10">
-                    <option value="15"><option value="20"><option value="30"><option value="45"><option value="60">
-                  </datalist>
-                </div>
-                <label class="admin-checkbox synth-publish-check" title="Destacado en su sección (reemplaza al anterior de esa sección)"><input type="checkbox" id="ac-destacado"> ★ Destacado</label>
-                <label class="admin-checkbox synth-publish-check" title="Contenido de apoyo (vista previa parcial para quien no apoye ni sea admin)"><input type="checkbox" id="ac-premium"> 💎 Apoyo</label>
-                <input type="checkbox" id="ac-publicado" hidden checked aria-hidden="true">
-                <fieldset class="synth-casillas">
-                  <legend>Casillas (orden alfabético)</legend>
-                  <label class="admin-checkbox synth-publish-check" title="La pieza cambió después de publicarse"><input type="checkbox" id="ac-actualizada"> 🔄 Actualizada</label>
-                  <label class="admin-checkbox synth-publish-check" title="Se queda arriba de las listas"><input type="checkbox" id="ac-fijada"> 📌 Fijada</label>
-                  <label class="admin-checkbox synth-publish-check" title="Aviso antes de leer o ver"><input type="checkbox" id="ac-sensible"> 🔞 Sensible</label>
-                  <label class="admin-checkbox synth-publish-check" title="Noticia de última hora"><input type="checkbox" id="ac-ultima-hora"> 🔴 Última hora</label>
-                  <label class="admin-checkbox synth-publish-check" title="La fuente fue comprobada"><input type="checkbox" id="ac-verificada"> ✅ Verificada</label>
-                </fieldset>
-                <div class="synth-publish-actions">
-                  <button type="button" class="admin-btn-cancel" id="ac-borrador">Guardar borrador</button>
-                  <button type="button" class="synth-btn-guardar" id="ac-guardar">▶ AL AIRE</button>
-                  <button type="button" class="admin-btn-cancel" id="ac-cancel">Cancelar</button>
-                </div>
-                <p class="admin-hint" id="ac-estado">«Guardar borrador» lo deja solo en el panel; «AL AIRE» lo publica en el sitio.</p>
-              </footer>
-              <p id="ac-status" class="form-status" aria-live="polite"></p>
-            </form>
-            <section class="tr-box" id="tr-contenido" data-tipo="contenido" hidden></section>
-          </section>
-        </section>
-
-        <section class="admin-tab-panel" id="admin-panel-productos" style="display:none;">
-          <div class="admin-toolbar">
-            <input type="search" id="admin-productos-search" placeholder="Buscar producto por nombre...">
-            <button type="button" id="admin-productos-new" class="admin-btn-new">+ Nuevo producto</button>
-          </div>
-          <div id="admin-productos-list" class="admin-list"></div>
-
-          <section class="box box-blog contact-box admin-form" id="admin-productos-form-box" style="display:none;" data-help="productos">
-            <h3 id="admin-productos-form-title">Nuevo producto</h3>
-            <form id="admin-productos-form">
-              <input type="hidden" id="ap-id">
-              <label for="ap-nombre">Nombre</label>
-              <input type="text" id="ap-nombre" required minlength="3" maxlength="120">
-              <label for="ap-descripcion">Descripción</label>
-              <textarea id="ap-descripcion" rows="3" required></textarea>
-              <label for="ap-precio">Precio (USD)</label>
-              <input type="number" id="ap-precio" required min="0.01" step="0.01">
-              <label for="ap-imagen">Imagen (ruta o URL)</label>
-              <input type="text" id="ap-imagen" required placeholder="images/mi-producto.webp">
-              <label for="ap-imagen-alt">Texto alternativo de la imagen (opcional)</label>
-              <input type="text" id="ap-imagen-alt">
-              <p class="admin-hint">Describe lo que se ve para quienes usan lector de pantalla. Si lo dejas vacío, se usa el título.</p>
-              <label for="ap-stripe-price-id">Price ID de Stripe (para el checkout del carrito)</label>
-              <input type="text" id="ap-stripe-price-id" placeholder="price_...">
-              <p class="admin-hint">Créalo en Stripe → Product catalog → Add product (tipo "One time"), y pega aquí el Price ID (no el Product ID).</p>
-              <label for="ap-stripe-link">Enlace de pago directo de Stripe (opcional, respaldo)</label>
-              <input type="url" id="ap-stripe-link">
-              <label class="admin-checkbox"><input type="checkbox" id="ap-disponible" checked> Disponible en la tienda</label>
-              <div class="admin-form-actions">
-                <button type="submit">Guardar</button>
-                <button type="button" class="admin-btn-cancel" id="ap-cancel">Cancelar</button>
-              </div>
-              <p id="ap-status" class="form-status" aria-live="polite"></p>
-            </form>
-            <section class="tr-box" id="tr-producto" data-tipo="producto" hidden></section>
-          </section>
-        </section>
-
-        </div>
-        </div>
-      </div>
-
-      <div class="image-picker-modal" id="image-picker-modal" hidden>
-        <div class="image-picker-box">
-          <div class="admin-toolbar">
-            <strong>Elegir imagen</strong>
-            <button type="button" id="image-picker-close" class="admin-btn-cancel">Cerrar</button>
-          </div>
-          <div class="image-picker-grid" id="image-picker-grid"></div>
-        </div>
-      </div>
-
-      <div class="image-picker-modal" id="youtube-picker-modal" hidden>
-        <div class="image-picker-box">
-          <div class="admin-toolbar">
-            <strong>Elegir video de @sabiasquePR</strong>
-            <button type="button" id="youtube-picker-close" class="admin-btn-cancel">Cerrar</button>
-          </div>
-          <div class="image-picker-grid" id="youtube-picker-grid"></div>
         </div>
       </div>`,
-    extraScript: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Spectral:wght@500;600;700&family=Karla:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap">
-  <script src="ia-herramientas.js"></script>
-  <script src="editorial.js"></script>
-  <script src="citas.js"></script>
-  <script src="clasificacion.js"></script>
-  <script src="correccion.js"></script>
-  <script src="admin.js"></script>`,
+    extraScript: `<script src="admin.js"></script>`,
   },
 
   {
@@ -1261,7 +1098,6 @@ const PAGES = [
     description: 'Administra tu perfil y revisa el estado de tu cuenta en Sabías que PR.',
     heroH2: 'Mi cuenta',
     noHero: true,
-    noHeading: true,
     hideRefs: true,
     mainClass: 'main-block',
     mainContent: `
@@ -1270,7 +1106,7 @@ const PAGES = [
       </section>
 
       <section class="box box-blog contact-box" id="cuenta-panel" style="max-width:460px;margin:0 auto;display:none;">
-        <h3>Mi cuenta</h3>
+        <h2>Mi cuenta</h2>
         <p class="admin-hint">Correo</p>
         <p class="user-email" id="cuenta-email"></p>
         <p class="foro-badge" id="cuenta-estado"></p>
@@ -1291,7 +1127,7 @@ const PAGES = [
       </section>
 
       <section class="box box-blog contact-box" id="cuenta-agradecimiento" style="max-width:460px;margin:24px auto 0;display:none;">
-        <h3>Muro de agradecimiento</h3>
+        <h2>Muro de agradecimiento</h2>
         <p class="admin-hint">Si quieres, tu nombre puede aparecer en la página Apoya el canal mientras tu apoyo mensual esté activo. Es opcional y puedes retirarlo cuando quieras.</p>
         <form id="agradecimiento-form">
           <label for="agradecimiento-nombre">Nombre que aparecerá</label>
@@ -1304,7 +1140,7 @@ const PAGES = [
       </section>
 
       <section class="box box-blog contact-box" id="cuenta-pedidos" style="max-width:460px;margin:24px auto 0;display:none;">
-        <h3>Mis pedidos</h3>
+        <h2>Mis pedidos</h2>
         <div id="cuenta-pedidos-list"><p class="foro-loading">Cargando...</p></div>
       </section>`,
     extraScript: `<script src="mi-cuenta.js"></script>`,
@@ -1316,12 +1152,11 @@ const PAGES = [
     description: 'Restablece la contraseña de tu cuenta de Sabías que PR.',
     heroH2: 'Restablecer contraseña',
     noHero: true,
-    noHeading: true,
     hideRefs: true,
     mainClass: 'main-block',
     mainContent: `
       <section class="box box-blog contact-box" id="reset-box" style="max-width:420px;margin:0 auto;">
-        <h3>Restablecer contraseña</h3>
+        <h2>Restablecer contraseña</h2>
         <p id="reset-intro">Verificando el enlace...</p>
         <form id="reset-mfa-form" style="display:none; flex-direction:column; gap:8px;">
           <label for="reset-mfa-codigo">Código de verificación</label>
@@ -1418,6 +1253,95 @@ const PAGES = [
   },
 
   {
+    file: 'como-verificamos.html',
+    title: 'Sabías que PR — Cómo verificamos',
+    description: 'Cómo usamos varias IA, fuentes con enlace y revisión humana para contrastar la información. Ninguna fuente es neutral: por eso comparamos.',
+    heroH2: 'Cómo verificamos',
+    mainClass: 'main-block',
+    heroP: 'Una sola IA puede sesgarse. Varias, comparadas, dejan el sesgo a la vista.',
+    heroButtons: `<a href="#comparador" class="btn">Ver el comparador</a> <a href="#semana" class="btn btn-alt">Ver la tarea de la semana</a>`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      'name': 'Cómo verificamos',
+      'url': 'https://sabiasquepr.com/como-verificamos.html',
+      'about': 'Política editorial de verificación con varias inteligencias artificiales y revisión humana'
+    },
+    mainContent: `
+      <section class="cv-banda" aria-labelledby="cv-mapa-titulo">
+        <h2 id="cv-mapa-titulo">Varias miradas, un solo criterio</h2>
+        <p class="cv-intro">Ninguna fuente es neutral: ningún medio noticioso, ninguna persona, ninguna IA. Cada IA viene de una empresa distinta, con datos y reglas distintas. Por eso preguntamos a varias y las ponemos lado a lado: así el sesgo de una se nota al compararla con las otras.</p>
+        <div class="red-flujo">
+          <div class="red-nodo"><span class="red-n">1</span><strong>Preguntamos lo mismo</strong><span>a varias IA de empresas distintas.</span></div>
+          <span class="red-flecha" aria-hidden="true"></span>
+          <div class="red-nodo"><span class="red-n">2</span><strong>Comparamos</strong><span>dónde coinciden y dónde no.</span></div>
+          <span class="red-flecha" aria-hidden="true"></span>
+          <div class="red-nodo"><span class="red-n">3</span><strong>Pedimos fuentes</strong><span>que cualquiera pueda abrir.</span></div>
+          <span class="red-flecha" aria-hidden="true"></span>
+          <div class="red-nodo red-final"><span class="red-n">4</span><strong>Una persona revisa</strong><span>y publica, con la etiqueta de qué IA participó.</span></div>
+        </div>
+        <ul class="cv-ganas">
+          <li><strong>Más rapidez.</strong> Menos horas buscando, más tiempo para analizar y pensar.</li>
+          <li><strong>Datos contrastados.</strong> Un dato que varias fuentes confirman pesa más que uno solo.</li>
+          <li><strong>Menos influencia de un solo dueño.</strong> Ninguna empresa decide por sí sola lo que publicamos.</li>
+        </ul>
+      </section>
+
+      <section class="cv-seccion cv-semana" id="semana" aria-labelledby="cv-semana-titulo">
+        <h2 id="cv-semana-titulo">La tarea de la semana</h2>
+        <p class="cv-suave" id="cv-semana-fechas">Cada semana cambiamos la tarea y las preguntas. Lo que se crea dura 7 días y luego se reemplaza.</p>
+        <div id="cv-instruccion" class="cv-instruccion"></div>
+        <div id="cv-cias" class="cv-cias" role="group" aria-label="Las cuatro IA"></div>
+        <div id="cv-escenario" class="cv-escenario" aria-live="polite"></div>
+        <div id="cv-tablero" class="cv-tablero"></div>
+      </section>
+
+      <section class="cv-seccion" id="comparador" aria-labelledby="cv-juega-titulo">
+        <h2 id="cv-juega-titulo">¿Coinciden?</h2>
+        <p class="cv-aviso" id="cv-aviso"><strong>Ejemplo ilustrativo.</strong> Estas respuestas están escritas para explicar el método; no son respuestas reales de las IA. Los ejemplos reales irán apareciendo aquí.</p>
+        <div id="cv-comparador">
+          <p class="cv-pregunta"><span class="cv-suave">Pregunta:</span> <strong id="cv-pregunta"></strong></p>
+          <div id="cv-columnas" class="cv-columnas"></div>
+          <p class="cv-suave">Toca un dato, o escoge una pregunta:</p>
+          <div id="cv-hechos" class="cv-hechos"></div>
+          <div id="cv-veredicto" class="cv-veredicto" aria-live="polite"></div>
+          <div id="cv-pie-comp"></div>
+        </div>
+      </section>
+
+      <section class="cv-seccion" aria-labelledby="cv-no-titulo">
+        <h2 id="cv-no-titulo">Lo que la IA no es</h2>
+        <p>Decirlo claro es parte de ser neutrales. Toca cada tarjeta para ver qué hacemos nosotros.</p>
+        <div class="cv-cartas">
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> Puede equivocarse</span><span class="cv-dorso">Por eso nunca publicamos con una sola IA: comparamos y una persona revisa.</span></button>
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> Puede inventar datos</span><span class="cv-dorso">Por eso pedimos fuentes con enlace. Un dato sin fuente que se pueda abrir no se publica.</span></button>
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> Hereda sesgos</span><span class="cv-dorso">Por eso usamos IA de empresas distintas: el sesgo de una se nota al compararla con las otras.</span></button>
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> Puede fallar junta</span><span class="cv-dorso">Por eso, aunque coincidan, una persona revisa la fuente primaria y decide.</span></button>
+        </div>
+        <h2 class="cv-sub">Preguntas frecuentes</h2>
+        <div class="cv-cartas cv-cartas-5">
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> ¿Las IA mienten?</span><span class="cv-dorso">No mienten con intención, pero sí pueden equivocarse o inventar un dato con mucha seguridad. Por eso comparamos varias y revisamos las fuentes.</span></button>
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> ¿Se pueden sobornar?</span><span class="cv-dorso">Una IA no recibe pagos, pero la empresa que la hizo y los datos con que aprendió sí pueden inclinarla. Por eso no dependemos de una sola.</span></button>
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> ¿Y si las IA no coinciden?</span><span class="cv-dorso">Esa es la señal más útil. Investigamos la fuente primaria y, si no se aclara, lo decimos tal cual en la noticia.</span></button>
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> ¿Quién decide qué se publica?</span><span class="cv-dorso">Una persona. La IA ayuda a investigar y a comparar; la decisión final es humana.</span></button>
+          <button type="button" class="cv-carta" aria-pressed="false"><span class="cv-frente"><i aria-hidden="true">?</i> ¿Cómo sé qué IA participó en una noticia?</span><span class="cv-dorso">Cada tarjeta y cada artículo muestran etiquetas con las IA que se usaron y el nivel de ayuda.</span></button>
+        </div>
+      </section>
+
+      <section class="cv-banda cv-banda-clara" aria-labelledby="cv-compromiso-titulo">
+        <h2 id="cv-compromiso-titulo">Nuestro compromiso</h2>
+        <ul class="cv-ganas">
+          <li><strong>Transparencia.</strong> Cada pieza muestra qué IA participó y cuánto. Lo que se hace con IA, se avisa.</li>
+          <li><strong>No cobramos por cubrir ni promocionar a nadie.</strong> Nos sostienen quienes nos apoyan, la tienda y los agentes de un solo uso.</li>
+          <li><strong>Corregimos en público.</strong> Si nos equivocamos, lo corregimos y lo decimos.</li>
+        </ul>
+        <p class="cv-error"><strong>¿Encontraste un error?</strong> Escríbenos y lo revisamos. Si tienes razón, corregimos y lo anotamos. <a href="contacto.html">Ir a contacto</a></p>
+      </section>`,
+    extraScript: `<script src="ia-herramientas.js"></script>
+  <script src="como-verificamos.js"></script>`,
+  },
+
+  {
     file: 'details.html',
     title: 'Sabías que PR — Servicios',
     description: 'Conoce todos los servicios y formatos que ofrece Sabías que PR: noticias, educación, comunidad y más.',
@@ -1425,7 +1349,7 @@ const PAGES = [
     heroP: 'Todo lo que Sabías que PR tiene para ti: información, formación y comunidad.',
     mainContent: `
       <section class="box box-blog">
-        <h3>Noticias con Contexto</h3>
+        <h2>Noticias con Contexto</h2>
         <p>No publicamos solo titulares. Cada noticia viene acompañada de contexto histórico, análisis crítico y fuentes verificables.</p>
         <ul>
           <li>Noticias internacionales relevantes para la vida cotidiana.</li>
@@ -1434,7 +1358,7 @@ const PAGES = [
         </ul>
       </section>
       <section class="box box-blog">
-        <h3>Educación y Rutas de Aprendizaje</h3>
+        <h2>Educación y Rutas de Aprendizaje</h2>
         <ul>
           <li>Guías descargables en PDF para estudiantes y educadores.</li>
           <li>Rutas de estudio en historia, derechos humanos y tecnología.</li>
@@ -1442,22 +1366,23 @@ const PAGES = [
         </ul>
       </section>
       <section class="box box-blog">
-        <h3>Tienda Oficial</h3>
+        <h2>Tienda Oficial</h2>
         <p>Apoya el proyecto llevando el mensaje contigo. Cada compra contribuye al sostenimiento del proyecto.</p>
         <p class="box-link"><a class="link-arrow" href="tienda.html">Ver la tienda →</a></p>
       </section>
       <section class="box box-blog">
-        <h3>Boletín Informativo</h3>
+        <h2>Boletín Informativo</h2>
         <p>Resumen semanal de noticias, nuevos recursos educativos y novedades del proyecto.</p>
         <form class="newsletter-form">
           <label for="srv-email" class="visually-hidden">Correo electrónico</label>
           <input id="srv-email" type="email" placeholder="tucorreo@example.com" required autocomplete="email">
+            <input type="text" name="sitio_web" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit">Suscribirme</button>
         </form>
         <p class="newsletter-status" aria-live="polite"></p>
       </section>
       <section class="box box-blog">
-        <h3>Colaboraciones</h3>
+        <h2>Colaboraciones</h2>
         <ul>
           <li>Investigadores, periodistas y educadores independientes.</li>
           <li>Organizaciones comunitarias y grupos de base.</li>
@@ -1466,7 +1391,7 @@ const PAGES = [
         <p class="box-link"><a class="link-arrow" href="contacto.html">Escríbenos para colaborar →</a></p>
       </section>
       <section class="box box-blog">
-        <h3>Comunidad (Próximamente)</h3>
+        <h2>Comunidad (Próximamente)</h2>
         <ul>
           <li>Foros de discusión por temas.</li>
           <li>Comentarios en artículos.</li>
@@ -1487,7 +1412,7 @@ const PAGES = [
       <section class="box box-blog contact-box">
         <p><em>Última actualización: ${LEGAL_ACTUALIZADO}</em></p>
 
-        <h3>1. Qué datos recopilamos</h3>
+        <h2>1. Qué datos recopilamos</h2>
         <ul>
           <li><strong>Formulario de contacto:</strong> nombre, correo electrónico y mensaje, procesados por <a href="https://formspree.io" target="_blank" rel="noopener noreferrer">Formspree</a>.</li>
           <li><strong>Boletín / Newsletter:</strong> tu correo electrónico, gestionado por <a href="https://www.beehiiv.com" target="_blank" rel="noopener noreferrer">beehiiv</a>.</li>
@@ -1498,7 +1423,7 @@ const PAGES = [
           <li><strong>Moderación y seguridad:</strong> si un mensaje se reporta o el sistema lo marca como riesgo, guardamos una copia del texto, su fecha y una huella digital, visibles solo para el administrador, entre 1 y 5 años según la gravedad (los reportes a NCMEC, 5 años). Para revisar un mensaje marcado usamos un servicio de inteligencia artificial (Anthropic).</li>
         </ul>
 
-        <h3>2. Para qué usamos tus datos</h3>
+        <h2>2. Para qué usamos tus datos</h2>
         <ul>
           <li>Responder tus mensajes y solicitudes de colaboración.</li>
           <li>Enviarte el boletín informativo, solo si te suscribiste voluntariamente.</li>
@@ -1507,18 +1432,61 @@ const PAGES = [
           <li>Procesar compras en la tienda oficial.</li>
         </ul>
 
-        <h3>3. Con quién compartimos datos</h3>
+        <h2>3. Con quién compartimos datos</h2>
         <p>No vendemos tu información. Solo la compartimos con los proveedores de servicio mencionados arriba (Formspree, beehiiv, Supabase, Google Analytics, Stripe), únicamente para cumplir la función por la que los usas.</p>
 
-        <h3>4. Cookies</h3>
+        <h2>4. Cookies</h2>
         <p>Usamos almacenamiento local del navegador (localStorage) para recordar tu preferencia de modo oscuro/claro, y cookies de Google Analytics para estadísticas de visitas.</p>
 
-        <h3>5. Tus derechos</h3>
+        <h2>5. Tus derechos</h2>
         <p>Puedes solicitar acceso, corrección o eliminación de tus datos personales, así como darte de baja del boletín en cualquier momento (enlace de baja incluido en cada correo). Escríbenos a <a href="mailto:${SITE.email}">${SITE.email}</a> para ejercer estos derechos.</p>
 
-        <h3>6. Contacto</h3>
+        <h2>6. Contacto</h2>
         <p>Si tienes preguntas sobre esta política, escríbenos a <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>
       </section>`,
+  },
+
+  {
+    file: 'accesibilidad.html',
+    title: 'Sabías que PR — Declaración de accesibilidad',
+    description: 'Cómo Sabías que PR trabaja para que el sitio sea accesible, qué ayudas ofrece y cómo reportar un problema.',
+    heroH2: 'Declaración de accesibilidad',
+    heroP: 'Queremos que todas las personas puedan leer, entender y usar este sitio.',
+    heroButtons: `<a href="index.html" class="btn btn-alt">← Volver al inicio</a>`,
+    hideRefs: true,
+    mainContent: `
+      <section class="box box-blog contact-box">
+        <p><em>Última actualización: ${ACCESIBILIDAD_ACTUALIZADO}</em></p>
+
+        <h2>1. Nuestro compromiso</h2>
+        <p>Sabías que PR quiere ser un sitio que cualquier persona pueda usar, con o sin discapacidad, con cualquier aparato y con cualquier ayuda técnica. La accesibilidad no es un adorno: es parte de cómo se construye el sitio.</p>
+
+        <h2>2. Estándar que seguimos</h2>
+        <p>Trabajamos para cumplir las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.2, nivel AA, del Consorcio W3C. Es un objetivo en el que seguimos trabajando: todavía no podemos afirmar que cada página cumpla cada punto del estándar.</p>
+
+        <h2>3. Ayudas que ofrece el sitio hoy</h2>
+        <ul>
+          <li>Un panel de accesibilidad (botón «Accesibilidad», abajo a la izquierda en todas las páginas) para cambiar el tamaño del texto, el contraste, la fuente y el espaciado, subrayar los enlaces, pausar animaciones, usar un cursor grande, activar la lectura sencilla y una regla de lectura.</li>
+          <li>Lectura en voz alta de la página, con la voz integrada en tu navegador. Funciona en tu aparato y no se envía nada a ningún servidor.</li>
+          <li>Todo el sitio se puede usar solo con el teclado, con un enlace para saltar al contenido principal.</li>
+          <li>Textos alternativos en las imágenes y etiquetas para lectores de pantalla (NVDA, JAWS, VoiceOver, TalkBack).</li>
+          <li>Modo oscuro y respeto a las preferencias de tu aparato (reducir movimiento, alto contraste).</li>
+          <li>Sitio disponible en español e inglés.</li>
+        </ul>
+
+        <h2>4. Lo que todavía estamos mejorando</h2>
+        <ul>
+          <li>Subtítulos y transcripciones escritas para todos los videos y audios.</li>
+          <li>Pruebas continuas con lectores de pantalla y con personas usuarias.</li>
+          <li>Revisión de los documentos descargables (PDF) para que sean accesibles.</li>
+        </ul>
+
+        <h2>5. Si encuentras un problema</h2>
+        <p>Si algo no te funciona, cuéntanos. Escríbenos a <a href="mailto:contacto@sabiasquepr.com">contacto@sabiasquepr.com</a> y dinos qué página, qué intentabas hacer y qué ayuda técnica usas. Si lo prefieres, también puedes pedir el contenido en otro formato. Respondemos en un plazo de 5 días laborables y trabajamos para arreglarlo lo antes posible.</p>
+
+        <h2>6. Aviso</h2>
+        <p>Esta declaración describe nuestro esfuerzo actual y se actualiza cuando mejoramos el sitio. No sustituye el asesoramiento legal.</p>
+      </section>`
   },
 
   {
@@ -1533,35 +1501,35 @@ const PAGES = [
       <section class="box box-blog contact-box">
         <p><em>Última actualización: ${LEGAL_ACTUALIZADO}</em></p>
 
-        <h3>1. Aceptación de los términos</h3>
+        <h2>1. Aceptación de los términos</h2>
         <p>Al usar este sitio aceptas estos términos. Si no estás de acuerdo, te pedimos no utilizar el sitio.</p>
 
-        <h3>2. Uso del contenido</h3>
+        <h2>2. Uso del contenido</h2>
         <p>Los artículos, imágenes y análisis publicados son propiedad de Sabías que PR o de sus fuentes originales (NASA, Reuters y otras fuentes públicas citadas). Parte del código y las imágenes del sitio fueron generados con asistencia de Inteligencia Artificial. Puedes compartir enlaces a nuestro contenido, pero no reproducirlo comercialmente sin permiso escrito.</p>
 
-        <h3>3. Cuentas de usuario</h3>
+        <h2>3. Cuentas de usuario</h2>
         <p>Eres responsable de mantener la confidencialidad de tu contraseña y de toda actividad realizada en tu cuenta.</p>
 
-        <h3>4. Tienda y pagos</h3>
+        <h2>4. Tienda y pagos</h2>
         <p>Los pagos de la tienda y los aportes de apoyo se procesan a través de Stripe. Los precios están en dólares estadounidenses. Para reclamos, cambios o reembolsos, escríbenos a <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>
 
-        <h3>5. Apoyo voluntario al canal</h3>
+        <h2>5. Apoyo voluntario al canal</h2>
         <p>Puedes apoyar a Sabías que PR con aportaciones voluntarias, mensuales o únicas, procesadas por Stripe. Solo pueden aportar personas mayores de 18 años. Las aportaciones no son donaciones deducibles de impuestos y no crean ningún derecho de propiedad, participación ni reembolso sobre el proyecto. El apoyo mensual otorga la insignia "Colaborador" y un límite ampliado de 1000 palabras en tus publicaciones del foro mientras el apoyo esté activo; el apoyo único no otorga beneficios. Puedes cancelar el apoyo mensual en cualquier momento; los cargos ya procesados no son reembolsables, salvo error nuestro o cargo no autorizado. Podemos modificar o retirar estos beneficios avisándolo en el sitio.</p>
 
-        <h3>6. Conducta del usuario</h3>
+        <h2>6. Conducta del usuario</h2>
         <p>No está permitido usar el sitio para difundir contenido difamatorio, ilegal o que infrinja derechos de terceros.</p>
         <p>Reglas de la comunidad: respetamos la libre expresión, incluidas las opiniones críticas o incómodas sobre ideas, instituciones o grupos. No se permite amenazar a una persona concreta, acosarla ni contactar a menores con intención de hacerles daño.</p>
         <p>Moderación: si un mensaje parece una amenaza directa o pone en riesgo a alguien, podemos ocultarlo (no lo borramos), suspender la cuenta de quien lo escribió mientras lo revisamos y, para proteger a la persona amenazada, restringir temporalmente su cuenta (puede leer y reportar, pero no publicar). Una persona revisa cada caso; las herramientas automáticas ayudan a detectar y pueden equivocarse.</p>
         <p>Apelaciones: si crees que hubo un error, escríbenos a <a href="mailto:${SITE.email}">${SITE.email}</a> con el asunto «Apelación» y cuéntanos qué pasó. Revisamos cada apelación y te respondemos por correo.</p>
         <p>Seguridad de menores: para publicar en el sitio hay que tener 13 años o más. Si alguien reporta o descubrimos material de explotación sexual infantil, lo reportamos al Centro Nacional para Niños Desaparecidos y Explotados (NCMEC), como exige la ley de Estados Unidos.</p>
 
-        <h3>7. Limitación de responsabilidad</h3>
+        <h2>7. Limitación de responsabilidad</h2>
         <p>El contenido informativo se ofrece "tal cual", con fines educativos y de divulgación. Sabías que PR no garantiza la exactitud absoluta de análisis u opiniones y no se hace responsable por decisiones tomadas con base en el contenido del sitio.</p>
 
-        <h3>8. Cambios a estos términos</h3>
+        <h2>8. Cambios a estos términos</h2>
         <p>Podemos actualizar estos términos ocasionalmente. La fecha de "última actualización" indica la versión vigente.</p>
 
-        <h3>9. Ley aplicable</h3>
+        <h2>9. Ley aplicable</h2>
         <p>Estos términos se rigen por las leyes de Puerto Rico.</p>
       </section>`,
   },
@@ -1575,7 +1543,7 @@ const PAGES = [
     heroButtons: `<a href="index.html" class="btn btn-alt">← Volver al inicio</a>`,
     mainContent: `
       <section class="box box-blog error-page">
-        <h3>Error 404</h3>
+        <h2>Error 404</h2>
         <img class="error-mark" src="images/Coqui-sm.webp" alt="" width="96" height="96">
         <p>No encontramos lo que buscabas. El coquí tampoco lo vio por aquí.</p>
         <p class="box-link">
@@ -1725,6 +1693,13 @@ function generarHeaders() {
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+/semana/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-scripts
+  X-Frame-Options: SAMEORIGIN
+  X-Robots-Tag: noindex
 `;
   return { contenido, hashes: hashes.size };
 }

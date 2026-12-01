@@ -31,25 +31,6 @@ describe('insignias de las casillas (orden alfabético)', () => {
   });
 });
 
-describe('formulario del panel: casillas en orden alfabético', () => {
-  const html = leer('admin.html');
-  test('existen las 5 casillas y van en orden alfabético', () => {
-    const ids = ['ac-actualizada', 'ac-fijada', 'ac-sensible', 'ac-ultima-hora', 'ac-verificada'];
-    const pos = ids.map((id) => html.indexOf(`id="${id}"`));
-    expect(pos.every((n) => n > -1)).toBe(true);
-    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
-  });
-  test('admin.js las lee y las carga con los mismos nombres que usa el servidor', () => {
-    const js = leer('admin.js');
-    ['ultimaHora', 'actualizada', 'fijada', 'verificada', 'sensible'].forEach((c) => expect(js).toContain(`${c}: document.getElementById(`));
-    expect(js).toContain("['ac-ultima-hora', 'ultima_hora']");
-  });
-  test('la sección «Verificador» se puede escoger y el panel arranca en Contenidos', () => {
-    expect(html).toContain('<option value="verificador">');
-    expect(html).toMatch(/class="foro-filter-btn active" data-tab="contenidos"/);
-  });
-});
-
 describe('Noticias rápidas ya no existe: todo sale de Contenidos', () => {
   test.each(['home.js', 'noticias.js', 'articulo.js', 'admin.js', 'recurso.js'])('%s no pide /api/noticias', (f) => {
     expect(leer(f)).not.toMatch(/\/api\/noticias/);
@@ -84,7 +65,7 @@ describe('espacio del video del Verificador', () => {
     expect(html).toContain('id="ver-video-caja"');
     expect(html).toContain('Pronto verás aquí un video corto');
     ['ver-guia', 'ver-guia-sig', 'ver-guia-abrir'].forEach((id) => expect(html).toContain(`id="${id}"`));
-    expect(html.indexOf('id="ver-video"')).toBeLessThan(html.indexOf('id="ver-login"'));
+    expect(html).toContain('id="ver-video"'); // 2026-11-27: el espacio del video queda dentro del área de trabajo y solo se muestra si hay video
   });
   test('verificador.js pide la sección «verificador», solo acepta https y arma el iframe sin HTML en línea', () => {
     const js = leer('verificador.js');

@@ -11,6 +11,9 @@ async function aplicarMigracionesAuto(pool, log = console) {
     for (const col of COLUMNAS_CASILLAS) {
       await pool.query(`ALTER TABLE contenidos ADD COLUMN IF NOT EXISTS ${col} boolean NOT NULL DEFAULT false`);
     }
+    // 1b) Accesibilidad (2026-11-22): transcripcion escrita y subtitulos (WebVTT) de videos y audios.
+    await pool.query('ALTER TABLE contenidos ADD COLUMN IF NOT EXISTS transcripcion text');
+    await pool.query('ALTER TABLE contenidos ADD COLUMN IF NOT EXISTS subtitulos_url text');
     // 2) Seccion nueva «verificador» (video instruccional): solo si la lista permitida todavia no la trae.
     const { rows } = await pool.query("SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = 'contenidos_seccion_check'");
     if (!rows[0] || !rows[0].def.includes('verificador')) {
